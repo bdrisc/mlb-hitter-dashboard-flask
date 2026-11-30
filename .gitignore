@@ -9,3 +9,6 @@ instance/
 *.pem
 *.key
 .pytest_cache/
+
+# Private and candidate video sidecars and coverage reports
+outputs/
