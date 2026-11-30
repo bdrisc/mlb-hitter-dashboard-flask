@@ -2,11 +2,11 @@
 
 **Interactive hitter evaluation · Statcast analytics · Player development research**
 
-A Flask-based analytical platform that connects pitch-level results, swing decisions, bat tracking, three-dimensional contact modeling and forward-looking hitter projections. Built as a companion to the [MLB Pitcher Dashboard](https://github.com/bdrisc/mlb-pitcher-dashboard-flask).
+A Flask-based analytical platform that connects pitch-level results and video scouting, swing decisions, bat tracking, three-dimensional contact modeling and forward-looking hitter projections. Built as a companion to the [MLB Pitcher Dashboard](https://github.com/bdrisc/mlb-pitcher-dashboard-flask).
 
 **[Open the live Hitter Dashboard](https://mlb-hitter-dashboard-flask.onrender.com/hitter-dashboard)** · **[Batted Ball Explorer](https://mlb-hitter-dashboard-flask.onrender.com/contact-explorer/)** · **[2027 Projection Lab](https://mlb-hitter-dashboard-flask.onrender.com/projection-lab/)**
 
-> Hosted on Render's free tier; the first request after inactivity may take longer. Deployment of release `ff09344` is confirmed. Hosted API and responsive browser checks passed (see validation below). Third-party data redistribution clearance has not been verified.
+> Hosted on Render's free tier; the first request after inactivity may take longer. Release `public-2026-video-v1` (deployment commit `5fd0921`) is live. All 900 hosted statistical and video API comparisons passed; the public interface was manually reviewed. Third-party data redistribution clearance has not been verified.
 
 ## Dashboard preview
 
@@ -18,6 +18,7 @@ A Flask-based analytical platform that connects pitch-level results, swing decis
 - **Hitter Report:** traditional and expected batting statistics, contact quality, platoon splits, pitch families, velocity bands, league-relative pitch-location heatmaps and count-level swing decisions. Interactive count and zone multi-select filters combine with the other report filters.
 - **Bat Tracking:** measured swing speed, length, angles and contact position, alongside descriptive cSwing+ and dSwing+ indices. Published season values and filtered local measurements are distinguished.
 - **Decision quality:** Decision+ and Respected+ use frozen season-level research outputs with explicit eligibility and scope limitations.
+- **Video Review:** chronological pitch-level video queues synchronized with report filters, outcome filters, opposing pitcher context, exit velocity, launch angle and bat speed. The public version links to official MLB Film Room pages; inline playback, automatic advance and theater mode are available in the full local version only.
 - **Batted Ball Explorer:** modeled contact value conditional on exit velocity, launch angle and spray angle, with hypothetical contact scenarios. The embedded profile uses 20–40° elevated-contact summaries. The model sample is not the same population as official season contact statistics.
 - **2027 Projection Lab:** frozen wOBA projections and manual or historically linked hypothetical changes. Scenarios are not causal estimates.
 
@@ -25,22 +26,25 @@ A Flask-based analytical platform that connects pitch-level results, swing decis
 
 The public Hitter Report contains 50 hitters ranked by published 2026 plate appearances (MLBAM ID breaks ties), preserving all 133,222 selected pitch records. The full local version contains 1,429,320 pitches and 1,335 hitter-season profiles across 2025–2026. The separate research tools retain their original frozen cohorts and are not limited to those 50 hitters.
 
-Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. The public service uses a sealed read-only SQLite snapshot; no hosted database or startup data refresh is required. Full-league heatmap and decision references are preserved independently of the cohort. Two verified scoring-credit support rows preserve official batting attribution.
+Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. The public service uses a sealed read-only SQLite snapshot; no hosted database or startup data refresh is required. Full-league heatmap and decision references are preserved independently of the cohort. Two verified scoring-credit support rows preserve official batting attribution. A separate read-only video index contains 132,470 official page links across the 50 public hitters (99.44% of physical pitches); the private 2026 index contains 714,335 links (99.66%). No video files or private resolver are included in the production image.
 
 ## Validation
 
 | Gate | Result |
 |---|---:|
-| Local regression tests | 214 passed |
+| Local Python regression tests | 226 passed |
+| Video UI JavaScript tests | 6 passed |
+| Private video browser workflows (manual) | 7 passed |
 | Full local API checks (before presentation-only EV card removal and public packaging) | 44,942 passed |
 | Selected responsive browser workflows (before public packaging) | 27 passed |
 | Full-local vs public-sample endpoint response pairs | 3,000 matched |
-| Snapshot vs local production-container HTTP response pairs | 700 matched |
+| Local production-container statistical / video HTTP response pairs | 700 / 200 matched |
 | Frozen assets and public snapshot file hashes in image | 56 matched |
-| [Hosted API response pairs](docs/LIVE_API_AUDIT.json) | 700 matched |
-| [Hosted responsive browser workflows](docs/LIVE_BROWSER_AUDIT.json) | 27 passed |
+| [Hosted statistical / video HTTP response pairs](docs/LIVE_VIDEO_AUDIT.json) | 700 / 200 matched |
+| [Prior release hosted responsive browser workflows](docs/LIVE_BROWSER_AUDIT.json) | 27 passed (pre-video) |
+| Independent public video index audit | Exact private intersection; zero out-of-scope links |
 
-The production container passed a 512 MiB memory cap in a sequential test. This is not a hosted-load or exhaustive filter-combination certification, or a model refit.
+The video-enabled production container passed a 512 MiB memory cap in a sequential test, with a 158.8 MiB peak. The live video release also passed manual visual inspection. This is not a hosted-load or exhaustive filter-combination certification, individual clip availability or a model refit.
 
 ## Run the sealed release locally
 
