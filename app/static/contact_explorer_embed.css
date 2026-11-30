@@ -1,0 +1,90 @@
+/* Presentation-only compact mode. All original frozen 3D/model JS and data files are untouched. */
+html.contact-embed,
+html.contact-embed body { color-scheme: light; background:#fff; }
+html.contact-embed body { margin:0; font:13px/1.45 Arial, Helvetica, sans-serif; overflow-x:hidden; }
+html.contact-embed main { max-width:none; margin:0; padding:0 2px 4px; }
+html.contact-embed header,
+html.contact-embed .intro,
+html.contact-embed .reading-guide,
+html.contact-embed .selection-controls,
+html.contact-embed .space-guide,
+html.contact-embed .map-reading,
+html.contact-embed .app-note,
+html.contact-embed footer,
+html.contact-embed #exampleReading { display:none!important; }
+html.contact-embed #status { margin:0 2px 5px; padding:0; font-size:12px; }
+html.contact-embed .toolbar { padding:11px 13px; margin:0 0 8px; border-radius:9px; }
+html.contact-embed .display-controls { display:grid; grid-template-columns:minmax(130px,1fr) minmax(140px,1fr) minmax(190px,1.25fr); gap:12px; border-top:0; padding-top:0; margin-top:0; }
+html.contact-embed .field { min-width:0; }
+html.contact-embed .field select { max-width:100%; }
+html.contact-embed #overlayContext { margin:3px 3px 10px; font-size:11px; line-height:1.4; }
+html.contact-embed .visual-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:12px; align-items:start; }
+html.contact-embed .panel { min-width:0; border-radius:9px; }
+html.contact-embed .panel-head { padding:12px 13px 6px; }
+html.contact-embed .panel-head h2 { margin:0; font-size:15px; }
+html.contact-embed .panel-head p { margin-top:2px; font-size:11px; }
+html.contact-embed .map-controls { margin:5px 13px 0; gap:7px; }
+html.contact-embed .map-controls button { padding:5px 8px; font-size:11px; }
+html.contact-embed .canvas-wrap { height:320px; }
+html.contact-embed #slice { height:245px; }
+html.contact-embed .plot-note { font-size:10px; }
+html.contact-embed .legend { margin:6px 13px; }
+html.contact-embed .point-readout { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:7px 12px 10px; }
+html.contact-embed .point-readout div { padding-left:6px; }
+html.contact-embed .point-readout strong { font-size:12px; }
+html.contact-embed .point-readout span { font-size:9px; }
+html.contact-embed .panel-foot { padding:7px 12px; gap:7px 11px; font-size:9px; }
+html.contact-embed .slice-control { padding-top:4px; }
+html.contact-embed .slice-stats { padding:9px 12px; }
+html.contact-embed .slice-caption { margin:6px 12px 10px; font-size:10px; }
+html.contact-embed .slice-instruction { margin:5px 13px; font-size:10px; }
+html.contact-embed .profile-section { padding:11px 0 6px; }
+html.contact-embed .profile-section .section-heading { margin:0 0 5px; }
+html.contact-embed .profile-section .section-heading h2 { font-size:16px; }
+html.contact-embed #profileDescription { font-size:11px; margin:0 0 9px; }
+html.contact-embed .stat-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+html.contact-embed .stat-grid .stat { padding:9px 12px; }
+html.contact-embed .scenario { margin-top:10px; padding:10px 2px; grid-template-columns:1fr 1fr; gap:16px; }
+html.contact-embed .scenario h3 { font-size:15px; margin:3px 0; }
+html.contact-embed .scenario p { margin:2px 0; font-size:11px; }
+html.contact-embed .scenario-control label { font-size:11px; }
+html.contact-embed #scenarioResult { font-size:12px; }
+@media(max-width:800px){
+  html.contact-embed .visual-grid { grid-template-columns:minmax(0,1fr); }
+  html.contact-embed .canvas-wrap { height:360px; }
+  html.contact-embed #slice { height:260px; }
+  html.contact-embed .display-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html.contact-embed .display-controls .field:last-child { grid-column:1/-1; }
+  html.contact-embed .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:480px){
+  html.contact-embed .display-controls { gap:8px; }
+  html.contact-embed .map-controls { flex-wrap:wrap; }
+  html.contact-embed .point-readout { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html.contact-embed .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html.contact-embed .scenario { grid-template-columns:1fr; }
+}
+
+/* Hitter report compact view only: match the dashboard's navy/teal cards.
+   Original standalone assets and probability color semantics stay frozen. */
+html.contact-embed {
+  --bg:#fff;--panel:#fff;--panel2:#f7f9fa;--line:#dce1e6;
+  --text:#17202a;--muted:#66727e;--mint:#0b6877;--accent-text:#0b6877;
+  --active:#e8f3f4;--active-line:#0b6877;--control-line:#cfd9df;
+  --button:#f7f9fa;--panel-foot:#f7f9fa;--shadow:#0b24380d;--focus:#087f8c;
+}
+html.contact-embed body {font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text)}
+html.contact-embed .toolbar,html.contact-embed .panel {background:#f7f9fa;border:1px solid var(--line);border-radius:10px;box-shadow:none}
+html.contact-embed .panel-head h2,html.contact-embed .profile-section h2,html.contact-embed .scenario h3 {font-family:inherit;font-weight:700;color:#0b2438;letter-spacing:0}
+html.contact-embed .field select,html.contact-embed .map-controls button {border-radius:6px;background:#fff;color:#244b58;border:1px solid var(--control-line)}
+html.contact-embed .map-controls button.active {background:#e8f3f4;border-color:#0b6877;color:#0b6877;font-weight:700}
+html.contact-embed input[type=range]{accent-color:#0b6877}
+html.contact-embed .panel-foot {background:#fff;border-color:var(--line)}
+html.contact-embed .profile-section .stat {background:#fff;border:1px solid var(--line);border-radius:7px;text-align:center}
+html.contact-embed .profile-section .stat strong {color:#0b2438;font-weight:750}
+html.contact-embed .scenario {background:#f7f9fa;border:1px solid var(--line);border-radius:9px;padding:12px}
+html.contact-embed .canvas-wrap {height:385px}
+@media(max-width:800px){html.contact-embed .canvas-wrap{height:360px}}
+
+/* Compact dashboard only: suppress the training/overlay methodology paragraph. */
+html.contact-embed #overlayContext {display:none!important}

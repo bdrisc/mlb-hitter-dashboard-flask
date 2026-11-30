@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}MLB Hitter Dashboard | Hitter Performance{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='hitter_report_compact.css') }}">{% endblock %}
+{% block content %}
+<main class="dashboard-shell phase3-dashboard" id="hitter-app">
+  <section class="dashboard-intro">
+    <h1>MLB Hitter Dashboard</h1>
+    <div class="data-status"><span class="data-badge" id="data-badge">Checking Data</span><small class="data-freshness" id="last-ingested">—</small></div>
+  </section>
+  <section class="filter-panel" aria-labelledby="filter-heading">
+    <div class="section-heading compact-heading"><h2 id="filter-heading">Choose a Hitter and Sample</h2><button type="button" id="reset-filters" class="text-button">Reset Filters</button></div>
+    <form id="filters" autocomplete="off"><input id="zones" type="hidden" value="">
+      <div class="filter-grid phase3-filters">
+        <div class="field field-wide"><span>Hitter</span><div class="report-player-picker"><input id="search" type="search" placeholder="Search by name or MLB ID" aria-label="Search hitters"><select id="hitter" aria-label="Choose hitter" required><option value="">Loading Hitters…</option></select></div></div>
+        <label class="field"><span>Season</span><select id="season" required></select></label>
+        <label class="field"><span>Opponent Throws</span><select id="pitcher-hand"><option value="">All</option><option value="R">RHP</option><option value="L">LHP</option></select></label>
+        <label class="field"><span>Batting Side</span><select id="batter-side"><option value="">All</option><option value="R">Right</option><option value="L">Left</option></select></label>
+        <label class="field"><span>Hitter Team</span><select id="team"><option value="">All Teams</option></select></label>
+        <label class="field"><span>Opponent Team</span><select id="opponent"><option value="">All Opponents</option></select></label>
+        <label class="field"><span>Home / Away</span><select id="home-away"><option value="">All</option><option value="home">Home</option><option value="away">Away</option></select></label>
+        <label class="field"><span>Count Before Pitch</span><select id="count"><option value="">All Counts</option></select></label>
+        <label class="field"><span>Pitch Analysis</span><select id="group-by"><option value="families">Pitch Families</option><option value="types">Pitch Types</option><option value="velocity">Velocity Bands</option></select></label>
+        <label class="field"><span>Focus Group</span><select id="bucket"><option value="">All Pitch Groups</option></select></label>
+        <label class="field date-field"><span>From Date</span><input type="date" id="date-from" aria-label="From date"></label>
+        <label class="field date-field"><span>To Date</span><input type="date" id="date-to" aria-label="To date"></label>
+      </div>
+      <div class="filter-actions"><p id="filter-status">Loading directory…</p><button type="submit" id="apply-filters" class="button button-primary">Apply Filters</button></div>
+    </form>
+  </section>
+  <section id="error" class="notice" role="alert" hidden></section>
+  <section id="empty" class="notice">Select a hitter and apply filters to load the report.</section>
+  <section id="loading" class="notice loading-notice" role="status" hidden>Loading hitter performance…</section>
+  <div id="profile" hidden>
+    <section class="profile-hero"><div class="player-identity"><div>
+      <div class="identity-flags"><span id="player-season">2026</span><span id="player-id">MLB ID</span><span id="sample-flag">Season Sample</span></div><h2 id="player-name">—</h2><p id="player-details">—</p>
+    </div></div></section>
+    <p id="sample-summary" class="sample-summary" role="status" hidden></p>
+    <section class="dashboard-section" id="overview-section">
+      <div class="section-heading"><h2>Performance Metrics</h2></div>
+      <div class="report-overview-grid">
+      <div class="overview-group report-overall"><h3>Overall Results</h3><div id="overall-stats"><div class="stat-grid report-counts" id="overall-counts"></div><div class="stat-grid report-rates" id="overall-rates"></div></div></div>
+      <div class="overview-group report-discipline"><h3>Plate Discipline</h3><div class="stat-grid" id="discipline-stats"></div></div>
+      <div class="overview-group"><h3>Contact Quality</h3><div class="stat-grid" id="contact-stats"></div></div>
+      <div class="overview-group"><h3>Expected Statistics</h3><div class="stat-grid" id="expected-stats"></div></div>
+      <div class="overview-group"><h3>Batted Ball Profile</h3><div class="stat-grid" id="batted-stats"></div></div>
+      <div class="overview-group report-bat-tracking"><h3>Bat Tracking</h3><div class="stat-grid" id="bat-stats" aria-busy="false"></div><p class="bat-tracking-notice" id="bat-tracking-notice" role="status" hidden></p></div>
+      </div>
+    </section>
+    <section class="dashboard-section" id="pitch-performance-section">
+      <div class="section-heading"><h2>Pitch Family Performance</h2><p id="group-caption">Select any group row to examine that group throughout the report.</p></div>
+      <div class="mode-tabs" role="group" aria-label="Pitch analysis mode">
+        <button class="mode-tab active" type="button" data-mode="families">Pitch Families</button>
+        <button class="mode-tab" type="button" data-mode="types">Pitch Types</button>
+        <button class="mode-tab" type="button" data-mode="velocity">Velocity Bands</button>
+      </div>
+      <div id="pitch-mix" class="pitch-mix" aria-label="Pitch mix comparison"></div>
+      <div class="table-wrap"><table class="performance-table"><thead><tr>
+        <th>Group</th><th>Pitches</th><th>Avg Velo</th><th>Share</th><th>PA</th><th>AVG</th><th>SLG</th><th>xwOBA</th><th>Swing%</th><th>Chase%</th><th>Whiff%</th><th>HH%</th><th>Barrel%</th><th>Avg EV</th>
+      </tr></thead><tbody id="pitch-performance-rows"></tbody></table></div>
+    </section>
+    <section class="dashboard-section" id="platoon-section">
+      <div class="section-heading"><h2>Platoon Splits</h2><p>Click a row to filter by pitcher handedness. Click again to clear.</p></div>
+      <div class="table-wrap"><table class="platoon-table performance-table"><thead><tr><th>Opponent</th><th>PA</th><th>AVG</th><th>SLG</th><th>xwOBA</th><th>Swing%</th><th>Chase%</th><th>Whiff%</th><th>HH%</th><th>Barrel%</th><th>Avg EV</th></tr></thead><tbody id="platoon-rows"></tbody></table></div>
+    </section>
+    <section class="dashboard-section" id="visualizations-section">
+      <div class="section-heading"><h2>Hitter Visualizations</h2></div>
+      <div id="visual-state" class="explanation" role="status">Visualizations load with the hitter report.</div>
+      <div class="phase4-chart-grid">
+        <div class="phase4-chart-panel spray-chart-panel"><h3>Spray Chart</h3><canvas id="chart-spray" height="350" aria-label="Observed batted ball spray chart" role="img"></canvas></div>
+        <div class="phase4-chart-panel"><h3>Launch Angle &amp; Exit Velocity</h3><canvas id="chart-evla" height="350" aria-label="Polar launch angle and exit velocity scatter by batted ball outcome" role="img"></canvas></div>
+        <div class="phase4-chart-panel"><h3>Pitch Locations</h3><div class="chart-toggle"><label for="location-metric">Heatmap Measure</label><select id="location-metric"><option value="density">Pitch Count</option><option value="whiff">Whiff%</option><option value="swing">Swing%</option></select></div><p id="location-comparison-legend" class="zone-comparison-legend" hidden></p><canvas id="chart-location" height="350" aria-label="Pitch location heatmap; click zones to toggle filters" role="img"></canvas><div class="chart-filter-actions"><span id="zone-selection-status">All zones</span><button type="button" id="clear-zones" class="text-button">Clear Zones</button></div><div id="zone-selectors" class="zone-selectors" aria-label="Select Statcast zones"></div></div>
+        <div class="phase4-chart-panel"><h3>Swing Decisions by Count</h3><canvas id="chart-count" height="350" aria-label="Swing and whiff rate by count; click counts to toggle filters" role="img"></canvas><h4 class="count-samples-label">Pitches by Count</h4><div class="count-samples" id="count-samples" aria-label="Count sample sizes"></div><div class="chart-filter-actions"><span id="count-selection-status">All counts</span><button type="button" id="clear-counts" class="text-button">Clear Counts</button></div></div>
+      </div>
+      
+    </section>
+    <section class="dashboard-section" id="contact-space-section" aria-labelledby="contact-space-heading">
+      <div class="section-heading contact-embed-heading">
+        <div>
+          <h2 id="contact-space-heading">3D Batted Ball Explorer</h2>
+          
+        </div>
+        <a class="button button-primary" id="contact-space-link" href="/contact-explorer/" target="_blank" rel="noopener">Open Full View</a>
+      </div>
+      <div class="contact-embed-banner">
+        <strong id="contact-embed-selected">Select a hitter to load his full season batted ball overlay.</strong>
+        <span>Full season 2025/2026 overlay only · does not inherit zone, count, pitch family, velocity, date, or handedness filters. At least 50 usable BBE required for a hitter overlay.</span>
+      </div>
+      <div class="contact-embed-box" id="contact-embed-box">
+        <div class="contact-embed-placeholder" id="contact-embed-placeholder" role="status">The Batted Ball Explorer will appear when you load a hitter.</div>
+        <iframe id="contact-space-frame" title="Interactive 3D Batted Ball Explorer: probability heatmap, batted ball overlays and EV scenarios" loading="lazy" referrerpolicy="same-origin" hidden></iframe>
+      </div>
+      <p class="report-scope">Modeled wOBAcon is not official Savant xwOBAcon.</p>
+    </section>
+    <section class="dashboard-section" id="projection-lab-section" aria-labelledby="projection-lab-heading">
+      <div class="section-heading"><h2 id="projection-lab-heading">2027 wOBA Projection &amp; Scenario Lab</h2></div>
+      <div class="projection-embed-toolbar"><p id="projection-lab-status" role="status">Choose a Hitter to Load the 2027 Projection.</p><a id="projection-lab-link" class="button button-primary" href="/projection-lab/" target="_blank" rel="noopener">Open Full View</a></div>
+      <div class="projection-embed-box"><iframe id="projection-lab-frame" title="2027 wOBA Projection and Scenario Lab" loading="lazy" referrerpolicy="same-origin" hidden></iframe></div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='hitter_phase4_visuals.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_contact_embed.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase5.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase6.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase3.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,160 @@
+/* Hitter report only. The homepage and frozen research applications are unchanged. */
+#hitter-app {padding-top:22px; padding-bottom:32px}
+#hitter-app .dashboard-intro {margin-bottom:14px}
+#hitter-app .dashboard-intro h1 {font-size:clamp(1.65rem,3vw,2.65rem)}
+#hitter-app .filter-panel, #hitter-app .dashboard-section {padding:clamp(12px,1.5vw,20px); margin-bottom:12px; border-radius:10px; box-shadow:0 5px 18px rgba(23,32,42,.05)}
+#hitter-app .section-heading {gap:14px; margin-bottom:12px}
+#hitter-app .section-heading h2 {font-size:1.2rem}
+#hitter-app .filter-grid.phase3-filters {gap:8px 10px}
+#hitter-app .field {gap:4px}
+#hitter-app .filter-panel .field input, #hitter-app .filter-panel .field select {min-height:38px; padding:6px 9px}
+#hitter-app .report-player-picker {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:7px;min-width:0}
+#hitter-app .filter-grid.phase3-filters .field-wide input {margin:0}
+#hitter-app .filter-actions {margin-top:12px; padding-top:10px}
+#hitter-app .profile-hero {padding:16px 20px; margin-bottom:12px; border-radius:10px;gap:16px;box-shadow:0 8px 24px #0b24381c}
+#hitter-app .player-monogram {width:58px;height:58px;min-width:58px;border-radius:12px}
+#hitter-app .player-identity {gap:12px}
+#hitter-app .player-identity h2 {font-size:clamp(1.5rem,3vw,2.1rem)}
+#hitter-app .player-identity p {margin:5px 0 0}
+#hitter-app .hero-total strong {font-size:1.8rem}
+#hitter-app .sample-summary {margin:0 0 12px;padding:7px 10px}
+/* Same compact, centered, grouped metric vocabulary as the pitcher report. */
+#hitter-app .report-overview-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#hitter-app .report-overview-grid > .overview-group {min-width:0;margin:0;padding:11px;border:1px solid var(--line);background:#f7f9fa;border-radius:9px}
+#hitter-app .report-overview-grid > .report-overall, #hitter-app .report-overview-grid > .report-discipline {grid-column:1/-1}
+#hitter-app .report-overview-grid h3 {margin:0 0 8px;text-align:center;font-size:.9rem;color:#244b58}
+#hitter-app .stat-grid {gap:7px}
+#hitter-app .report-overview-grid .stat-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+#hitter-app .report-overview-grid .report-counts {grid-template-columns:repeat(8,minmax(0,1fr))}
+#hitter-app .report-overview-grid .report-rates {grid-template-columns:repeat(9,minmax(0,1fr));margin-top:7px}
+#hitter-app .report-overview-grid #discipline-stats {grid-template-columns:repeat(6,minmax(0,1fr))}
+#hitter-app .report-overview-grid #batted-stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+#hitter-app #fg-stats {grid-template-columns:repeat(5,minmax(0,1fr))}
+#hitter-app #sample-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+#hitter-app .stat {display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;min-width:0;padding:7px 6px;border-radius:7px;background:#fff}
+#hitter-app .stat small {display:flex;align-items:center;justify-content:center;min-height:1.6em;font-size:.7rem;line-height:1.2;letter-spacing:.01em;overflow-wrap:anywhere}
+#hitter-app .stat strong {font-size:1.14rem;line-height:1.2;margin:4px 0 2px;color:var(--dark);font-variant-numeric:tabular-nums}
+#hitter-app .stat em {font-size:.66rem;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
+#hitter-app .stat[data-quality="incomplete_source"] {background:#fffcf6}
+#hitter-app .stat[data-quality="incomplete_source"] strong {color:#935a20}
+#hitter-app .stat:focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+#hitter-app .performance-table th,#hitter-app .performance-table td,#hitter-app #platoon-section th,#hitter-app #platoon-section td {padding:8px 9px}
+#hitter-app .pitch-mix {gap:6px;margin:8px 0 12px}
+#hitter-app .mode-tabs {margin-bottom:12px}
+#hitter-app .phase4-chart-grid {gap:12px;margin:10px 0 14px}
+#hitter-app .phase4-chart-panel {padding:12px}
+#hitter-app .explanation {margin-top:9px}
+@media(max-width:1100px){
+ #hitter-app .report-overview-grid .report-counts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #hitter-app .report-overview-grid .report-rates{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #hitter-app .report-player-picker{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+ #hitter-app .report-overview-grid{grid-template-columns:1fr}
+ #hitter-app .report-overview-grid .report-rates,#hitter-app .report-overview-grid #discipline-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hitter-app #fg-stats,#hitter-app #sample-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ #hitter-app .report-overview-grid .stat-grid,#hitter-app .report-overview-grid .report-counts,#hitter-app .report-overview-grid .report-rates,#hitter-app .report-overview-grid #discipline-stats,#hitter-app .report-overview-grid #batted-stats,#hitter-app #fg-stats,#hitter-app #sample-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hitter-app .report-overview-grid > .overview-group{padding:8px}
+ #hitter-app .filter-panel .field input,#hitter-app .filter-panel .field select{min-height:42px}
+ #hitter-app .profile-hero{padding:14px}
+}
+/* Balance the shorter categories instead of leaving a half-empty final row. */
+@media(min-width:1101px){
+ #hitter-app .report-overview-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #hitter-app .report-overview-grid > .overview-group:not(.report-overall):not(.report-discipline){grid-column:span 2}
+ #hitter-app .report-overview-grid > .overview-group:has(#contact-stats){grid-column:span 4}
+ #hitter-app .report-overview-grid #contact-stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(min-width:801px) and (max-width:1100px){
+ #hitter-app .report-overview-grid > .overview-group:has(#bat-stats){grid-column:1/-1}
+}
+@media(max-width:440px){
+ #hitter-app .filter-grid.phase3-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hitter-app .filter-grid.phase3-filters .field-wide{grid-column:1/-1}
+}
+
+/* Secondary methodology remains accessible on demand instead of occupying the report. */
+#hitter-app .report-details {margin:9px 0 0;color:var(--muted);font-size:.75rem;line-height:1.5}
+#hitter-app .report-details summary {cursor:pointer;width:fit-content;color:var(--brand);font-weight:700;font-size:.72rem}
+#hitter-app .report-details p {margin:6px 0;max-width:none;min-height:0;text-align:left}
+#hitter-app .report-details h4 {margin:10px 0 3px;font-size:.78rem;color:var(--ink)}
+#hitter-app .report-scope {font-size:.75rem;margin:8px 0;color:var(--muted)}
+#hitter-app .stat strong {margin:3px 0 1px}
+
+/* Post-certification visual cleanup. Scope changes to hitter reports only. */
+#hitter-app .stat small,#hitter-app .performance-table th,#hitter-app .platoon-table th,#hitter-app .field>span {text-transform:none}
+#hitter-app .phase5-visual-grid{grid-template-columns:minmax(0,1fr)}
+#hitter-app .report-overview-grid #discipline-stats{grid-template-columns:repeat(9,minmax(0,1fr))}
+#hitter-app #chart-location{aspect-ratio:1/.80}
+#hitter-app .count-samples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:3px 0 0;font-size:.73rem;font-variant-numeric:tabular-nums}
+#hitter-app .count-samples span{border:1px solid #e1e7eb;border-radius:5px;padding:3px;text-align:center;background:#fff;color:#455e6b}
+#hitter-app .projection-embed-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+#hitter-app .projection-embed-toolbar p{margin:0;font-size:.79rem;color:var(--muted)}
+#hitter-app .projection-embed-box{min-width:0;overflow:hidden}
+#hitter-app #projection-lab-frame{width:100%;border:0;display:block;min-width:0}
+#hitter-app #projection-lab-frame[hidden]{display:none}
+@media(min-width:1101px){#hitter-app .report-overview-grid > .overview-group:has(#batted-stats),#hitter-app .report-overview-grid > .overview-group:has(#bat-stats){grid-column:span 3}}
+@media(max-width:1100px){#hitter-app .report-overview-grid #discipline-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#hitter-app .report-overview-grid #discipline-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#hitter-app .count-samples{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#hitter-app .count-samples-label{margin:3px 0 4px;font-size:.72rem;color:#36515f}
+
+/* Final report presentation refinement. */
+#hitter-app .sample-summary[hidden],#hitter-app .zone-comparison-legend[hidden]{display:none}
+#hitter-app .spray-chart-panel h3{text-align:center}
+#hitter-app #chart-spray{margin-inline:auto}
+#hitter-app .zone-comparison-legend{font-size:.72rem;line-height:1.45;text-align:center;margin:6px 0 2px;color:var(--muted)}
+#hitter-app .platoon-table th,#hitter-app .platoon-table td{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+#hitter-app .platoon-table th:first-child,#hitter-app .platoon-table td:first-child{text-align:left}
+
+/* Shared logical canvas heights are set by hitter_phase4_visuals.js.
+   Use the intrinsic aspect ratio so neither drawing is stretched. */
+#hitter-app .phase4-chart-grid > .phase4-chart-panel:nth-child(-n+2){align-self:start;padding-bottom:8px}
+#hitter-app #chart-spray,#hitter-app #chart-evla{aspect-ratio:auto;height:auto}
+#hitter-app #swing-model-note[hidden]{display:none}
+
+/* Consolidated performance report: no duplicated tracking cards or empty model panel. */
+#hitter-app .report-overview-grid #bat-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#hitter-app .report-overview-grid #batted-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#hitter-app .report-overview-grid .stat{justify-content:center;min-height:64px}
+#hitter-app .report-overview-grid .stat small{min-height:2.4em}
+#hitter-app .bat-tracking-notice{font-size:.74rem;color:var(--muted);margin:6px 0 0;text-align:center}
+#hitter-app .bat-tracking-notice[hidden]{display:none}
+@media(min-width:801px){
+ #hitter-app .report-overview-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #hitter-app .report-overview-grid > .overview-group:has(#contact-stats){grid-column:span 4}
+ #hitter-app .report-overview-grid > .overview-group:has(#expected-stats){grid-column:span 2}
+ #hitter-app .report-overview-grid > .overview-group:has(#batted-stats){grid-column:span 2}
+ #hitter-app .report-overview-grid > .overview-group:has(#bat-stats){grid-column:span 4}
+ #hitter-app .report-overview-grid #contact-stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #hitter-app .report-overview-grid #expected-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:801px) and (max-width:1100px){
+ #hitter-app .report-overview-grid > .overview-group:has(#contact-stats){grid-column:1/-1}
+ #hitter-app .report-overview-grid > .overview-group:has(#expected-stats){grid-column:1/-1}
+}
+@media(max-width:800px){
+ #hitter-app .report-overview-grid #batted-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ #hitter-app .report-overview-grid #bat-stats,#hitter-app .report-overview-grid #batted-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hitter-app .report-overview-grid #expected-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Ten Bat Tracking metrics: two even rows on wide screens, side-specific model values. */
+#hitter-app .swing-plus-value {display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:0}
+#hitter-app .swing-plus-side {font-size:.65rem;font-weight:600;color:var(--muted)}
+#hitter-app .swing-plus-card .swing-plus-value strong {margin:1px 0;font-size:inherit}
+#hitter-app .swing-plus-card .swing-plus-value:only-of-type strong {font-size:1.08rem}
+@media(min-width:801px){#hitter-app .report-overview-grid #bat-stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:481px) and (max-width:800px){#hitter-app .report-overview-grid #bat-stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Multi-select chart filter controls */
+#hitter-app .chart-filter-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:.72rem;color:#36515f}
+#hitter-app .zone-selectors{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+#hitter-app .zone-selectors button,#hitter-app .count-samples button{font:inherit;cursor:pointer;color:#36515f;border:1px solid #d5e0e5;background:#fff;border-radius:5px;padding:4px 1px;min-width:0;white-space:nowrap}
+#hitter-app .zone-selectors button[aria-pressed=true],#hitter-app .count-samples button[aria-pressed=true]{background:#d3ebed;border-color:#087983;color:#06515a;font-weight:700}
+#hitter-app .count-samples button span{display:block;border:0;background:transparent;color:inherit;padding:0}
+@media(max-width:480px){#hitter-app .zone-selectors{grid-template-columns:repeat(7,minmax(0,1fr))}}

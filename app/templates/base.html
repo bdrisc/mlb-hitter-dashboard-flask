@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}MLB Hitter Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='styles.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <span><strong>MLB Hitter Dashboard</strong><small>Statistical Evaluation Platform</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="{{ url_for('main.index') }}">Home</a>
+      <a href="{{ url_for('main.hitter_dashboard') }}">Hitter Report</a>
+      <a href="/contact-explorer/">Contact Space</a>
+      <a href="/projection-lab/">2027 Projection Lab</a>
+      <a href="{{ url_for('api.hitters') }}">API</a>
+    </nav>
+  </header>
+  {% block content %}{% endblock %}
+  <footer class="site-footer"><span>MLB Hitter Dashboard</span><span>Flask · {% if config.PUBLIC_HITTER_SNAPSHOT_DIR %}SQLite (read-only demo){% else %}PostgreSQL{% endif %} · SQLAlchemy</span></footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

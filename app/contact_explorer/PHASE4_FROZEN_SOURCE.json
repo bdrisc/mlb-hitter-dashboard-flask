@@ -1,0 +1,119 @@
+{
+  "upstream_repo": "https://github.com/bdrisc/batted-ball-explorer.git",
+  "frozen_commit": "ca8fe27233e4de8ac86a3653cc69fe6cf528badc",
+  "published_overlay_counts": {
+    "2025": 477,
+    "2026": 488
+  },
+  "overlay_contact_chunks": 20,
+  "files": {
+    "assets/explorer.js": {
+      "bytes": 25734,
+      "sha256": "19944f92c97dcd9ab2dcc6e9dcce10e83c56cadd348ddb1308bcec92fde80a4e"
+    },
+    "assets/favicon.svg": {
+      "bytes": 166,
+      "sha256": "265ff3334b9153d95413ee1dfdc34c434ca41115cc9321ad825a53ff1ca7fea2"
+    },
+    "assets/styles.css": {
+      "bytes": 15455,
+      "sha256": "0a05f5398ada52fa9b936557deb484598ee43ff464e107079474b8dfe93daf58"
+    },
+    "data/contacts-2025-0.json": {
+      "bytes": 338550,
+      "sha256": "1265c640e599992b9ad2afdc962f199993bac1d1d20ea04210083ae06aa25f33"
+    },
+    "data/contacts-2025-1.json": {
+      "bytes": 359206,
+      "sha256": "fc19c8d64dad05ae0d407f666601acd7b8f24e74bf3377530ec597b49b39d5f0"
+    },
+    "data/contacts-2025-2.json": {
+      "bytes": 281982,
+      "sha256": "43a139d2351eda345ef4282e89e791cd1be1edd7d9e9c78f4e8c41808f5641ba"
+    },
+    "data/contacts-2025-3.json": {
+      "bytes": 356406,
+      "sha256": "ccaf68e52e9ec33a8dc98749df9edab3bd6781baee5b632b9e2bbaedbf4c5e98"
+    },
+    "data/contacts-2025-4.json": {
+      "bytes": 331386,
+      "sha256": "bfcd956e7faa85306942ac6b0ee2c63894be19740c0dbd62db801492bfc6f784"
+    },
+    "data/contacts-2025-5.json": {
+      "bytes": 359554,
+      "sha256": "4855e93181a8722daf1bfbf7444c45c8453b3f00570dd2466df353db99d204c5"
+    },
+    "data/contacts-2025-6.json": {
+      "bytes": 347990,
+      "sha256": "39c9359ad4c1dee18b33f3fd0b6231fdf13bca53a293fe1b3e90eb815dbb4a53"
+    },
+    "data/contacts-2025-7.json": {
+      "bytes": 345686,
+      "sha256": "ed0bf7528d41fa47b9ac4ce2e18285cf3cdb501425f740f49c01067d43097813"
+    },
+    "data/contacts-2025-8.json": {
+      "bytes": 355886,
+      "sha256": "a1103fddce3ac4dc0678a546c8f9a982f025a2de37c5b498a409d6fdc25e9acb"
+    },
+    "data/contacts-2025-9.json": {
+      "bytes": 198802,
+      "sha256": "7c097c630f494ab3e8b7606ee71555f9d50e97e98cc8ee25df94c9f07d33c9ec"
+    },
+    "data/contacts-2026-0.json": {
+      "bytes": 283326,
+      "sha256": "b37599be274cba812f6b54e92331315151552ad14ce0238b705230edd0007021"
+    },
+    "data/contacts-2026-1.json": {
+      "bytes": 372106,
+      "sha256": "5af324c3656a7b92b3f43ef3e96f8dcff41c09de23a115b9824bf9fa722ba1c5"
+    },
+    "data/contacts-2026-2.json": {
+      "bytes": 298218,
+      "sha256": "17bff2784d7bc1114f051ad15e05a0f214086f2eced0f344df98a282d70d5a06"
+    },
+    "data/contacts-2026-3.json": {
+      "bytes": 346414,
+      "sha256": "cdd06246fb6263f15d88b06f417f707b79f2b8b560df2f62fee15ccae6c8b7fc"
+    },
+    "data/contacts-2026-4.json": {
+      "bytes": 332838,
+      "sha256": "0a95353a407a32b2e10095da2038f02430f21fc635e1c8beb36a532d5ed2c72d"
+    },
+    "data/contacts-2026-5.json": {
+      "bytes": 349846,
+      "sha256": "9f8e668aeab1e2d81a94b0d9962dd7f3da402d83851fb651a671abbad0a4dfaf"
+    },
+    "data/contacts-2026-6.json": {
+      "bytes": 344566,
+      "sha256": "cc32919b0412d808116eb3bc95d404aceea6910841eaf1cf6543f401c97dee7a"
+    },
+    "data/contacts-2026-7.json": {
+      "bytes": 333758,
+      "sha256": "118a1eec5a2e51860304e23d6bc70a21c04e4332f34907a2afa61dc3f1e1b61b"
+    },
+    "data/contacts-2026-8.json": {
+      "bytes": 343282,
+      "sha256": "72f7e85e67e7f6c9468c55584cd03836003de6329196ae43cb26f1371326703b"
+    },
+    "data/contacts-2026-9.json": {
+      "bytes": 262874,
+      "sha256": "b175d37b3a2f20a5fe85231e56df605e1a2a3027814938c1bbbbd0884267e3aa"
+    },
+    "data/grid.json": {
+      "bytes": 854870,
+      "sha256": "d3c0f79655fb12fc90e899526596c3c7092c38f1bb1ab1b13c78a5fa10aca085"
+    },
+    "data/players.json": {
+      "bytes": 336594,
+      "sha256": "815b9599e346725757215641aa4ca7da53181a3f2a2de7aac7bcc2d7e6a60bdb"
+    },
+    "data/summary.json": {
+      "bytes": 4418,
+      "sha256": "5f4411bcee3a2229dfcafcabfdf62d7f5b92aca8b0eb11cd0c846372e2159689"
+    },
+    "index.html": {
+      "bytes": 9030,
+      "sha256": "c1ef56268dee5df44303b6961e8990c61181c184e7f350c3e16dda45778821af"
+    }
+  }
+}

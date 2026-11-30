@@ -1,0 +1,395 @@
+{
+  "status": "PUBLIC_HITTER_SNAPSHOT_PREPARED",
+  "season": 2026,
+  "selection": "FanGraphs published PA descending, MLBAM ID ascending for ties",
+  "source_coverage": {
+    "2025": {
+      "games": 2430,
+      "hitter_seasons": 673,
+      "pitch_rows": 712528
+    },
+    "2026": {
+      "games": 2429,
+      "hitter_seasons": 662,
+      "pitch_rows": 716792
+    }
+  },
+  "cohort": [
+    {
+      "rank": 1,
+      "mlbam_id": 691718,
+      "name": "Pete Crow-Armstrong",
+      "pa": 726,
+      "pitch_rows": 2922
+    },
+    {
+      "rank": 2,
+      "mlbam_id": 671056,
+      "name": "Iv\u00e1n Herrera",
+      "pa": 717,
+      "pitch_rows": 2901
+    },
+    {
+      "rank": 3,
+      "mlbam_id": 683737,
+      "name": "Michael Busch",
+      "pa": 710,
+      "pitch_rows": 2824
+    },
+    {
+      "rank": 4,
+      "mlbam_id": 805808,
+      "name": "Kevin McGonigle",
+      "pa": 707,
+      "pitch_rows": 2837
+    },
+    {
+      "rank": 5,
+      "mlbam_id": 665487,
+      "name": "Fernando Tatis Jr.",
+      "pa": 704,
+      "pitch_rows": 2559
+    },
+    {
+      "rank": 6,
+      "mlbam_id": 678246,
+      "name": "Miguel Vargas",
+      "pa": 704,
+      "pitch_rows": 2803
+    },
+    {
+      "rank": 7,
+      "mlbam_id": 687263,
+      "name": "Zach Neto",
+      "pa": 704,
+      "pitch_rows": 2813
+    },
+    {
+      "rank": 8,
+      "mlbam_id": 608324,
+      "name": "Alex Bregman",
+      "pa": 702,
+      "pitch_rows": 2781
+    },
+    {
+      "rank": 9,
+      "mlbam_id": 683002,
+      "name": "Gunnar Henderson",
+      "pa": 702,
+      "pitch_rows": 2794
+    },
+    {
+      "rank": 10,
+      "mlbam_id": 691406,
+      "name": "Junior Caminero",
+      "pa": 702,
+      "pitch_rows": 2761
+    },
+    {
+      "rank": 11,
+      "mlbam_id": 656941,
+      "name": "Kyle Schwarber",
+      "pa": 701,
+      "pitch_rows": 3026
+    },
+    {
+      "rank": 12,
+      "mlbam_id": 607208,
+      "name": "Trea Turner",
+      "pa": 700,
+      "pitch_rows": 2653
+    },
+    {
+      "rank": 13,
+      "mlbam_id": 624413,
+      "name": "Pete Alonso",
+      "pa": 700,
+      "pitch_rows": 2886
+    },
+    {
+      "rank": 14,
+      "mlbam_id": 701398,
+      "name": "Sal Stewart",
+      "pa": 700,
+      "pitch_rows": 2763
+    },
+    {
+      "rank": 15,
+      "mlbam_id": 668804,
+      "name": "Bryan Reynolds",
+      "pa": 699,
+      "pitch_rows": 2736
+    },
+    {
+      "rank": 16,
+      "mlbam_id": 621566,
+      "name": "Matt Olson",
+      "pa": 698,
+      "pitch_rows": 2928
+    },
+    {
+      "rank": 17,
+      "mlbam_id": 666182,
+      "name": "Bo Bichette",
+      "pa": 696,
+      "pitch_rows": 2606
+    },
+    {
+      "rank": 18,
+      "mlbam_id": 547180,
+      "name": "Bryce Harper",
+      "pa": 693,
+      "pitch_rows": 2747
+    },
+    {
+      "rank": 19,
+      "mlbam_id": 670541,
+      "name": "Yordan Alvarez",
+      "pa": 692,
+      "pitch_rows": 2752
+    },
+    {
+      "rank": 20,
+      "mlbam_id": 663538,
+      "name": "Nico Hoerner",
+      "pa": 689,
+      "pitch_rows": 2450
+    },
+    {
+      "rank": 21,
+      "mlbam_id": 672640,
+      "name": "Otto Lopez",
+      "pa": 687,
+      "pitch_rows": 2522
+    },
+    {
+      "rank": 22,
+      "mlbam_id": 650490,
+      "name": "Yandy D\u00edaz",
+      "pa": 686,
+      "pitch_rows": 2576
+    },
+    {
+      "rank": 23,
+      "mlbam_id": 645277,
+      "name": "Ozzie Albies",
+      "pa": 683,
+      "pitch_rows": 2549
+    },
+    {
+      "rank": 24,
+      "mlbam_id": 677800,
+      "name": "Wilyer Abreu",
+      "pa": 681,
+      "pitch_rows": 2752
+    },
+    {
+      "rank": 25,
+      "mlbam_id": 668930,
+      "name": "Brice Turang",
+      "pa": 680,
+      "pitch_rows": 2906
+    },
+    {
+      "rank": 26,
+      "mlbam_id": 672695,
+      "name": "Geraldo Perdomo",
+      "pa": 680,
+      "pitch_rows": 2885
+    },
+    {
+      "rank": 27,
+      "mlbam_id": 592518,
+      "name": "Manny Machado",
+      "pa": 677,
+      "pitch_rows": 2686
+    },
+    {
+      "rank": 28,
+      "mlbam_id": 682998,
+      "name": "Corbin Carroll",
+      "pa": 671,
+      "pitch_rows": 2645
+    },
+    {
+      "rank": 29,
+      "mlbam_id": 668227,
+      "name": "Randy Arozarena",
+      "pa": 670,
+      "pitch_rows": 2759
+    },
+    {
+      "rank": 30,
+      "mlbam_id": 676475,
+      "name": "Alec Burleson",
+      "pa": 670,
+      "pitch_rows": 2498
+    },
+    {
+      "rank": 31,
+      "mlbam_id": 666018,
+      "name": "Jonathan Aranda",
+      "pa": 668,
+      "pitch_rows": 2683
+    },
+    {
+      "rank": 32,
+      "mlbam_id": 691023,
+      "name": "Jordan Walker",
+      "pa": 667,
+      "pitch_rows": 2398
+    },
+    {
+      "rank": 33,
+      "mlbam_id": 700250,
+      "name": "Ben Rice",
+      "pa": 667,
+      "pitch_rows": 2695
+    },
+    {
+      "rank": 34,
+      "mlbam_id": 701538,
+      "name": "Jackson Merrill",
+      "pa": 664,
+      "pitch_rows": 2556
+    },
+    {
+      "rank": 35,
+      "mlbam_id": 666176,
+      "name": "Jo Adell",
+      "pa": 660,
+      "pitch_rows": 2579
+    },
+    {
+      "rank": 36,
+      "mlbam_id": 670623,
+      "name": "Isaac Paredes",
+      "pa": 659,
+      "pitch_rows": 2929
+    },
+    {
+      "rank": 37,
+      "mlbam_id": 518692,
+      "name": "Freddie Freeman",
+      "pa": 657,
+      "pitch_rows": 2732
+    },
+    {
+      "rank": 38,
+      "mlbam_id": 664040,
+      "name": "Brandon Lowe",
+      "pa": 656,
+      "pitch_rows": 2626
+    },
+    {
+      "rank": 39,
+      "mlbam_id": 607043,
+      "name": "Brandon Nimmo",
+      "pa": 655,
+      "pitch_rows": 2568
+    },
+    {
+      "rank": 40,
+      "mlbam_id": 650333,
+      "name": "Luis Arraez",
+      "pa": 655,
+      "pitch_rows": 2464
+    },
+    {
+      "rank": 41,
+      "mlbam_id": 695734,
+      "name": "Daylen Lile",
+      "pa": 655,
+      "pitch_rows": 2407
+    },
+    {
+      "rank": 42,
+      "mlbam_id": 677594,
+      "name": "Julio Rodr\u00edguez",
+      "pa": 654,
+      "pitch_rows": 2434
+    },
+    {
+      "rank": 43,
+      "mlbam_id": 682928,
+      "name": "CJ Abrams",
+      "pa": 654,
+      "pitch_rows": 2542
+    },
+    {
+      "rank": 44,
+      "mlbam_id": 701807,
+      "name": "Carson Benge",
+      "pa": 654,
+      "pitch_rows": 2674
+    },
+    {
+      "rank": 45,
+      "mlbam_id": 647304,
+      "name": "Josh Naylor",
+      "pa": 650,
+      "pitch_rows": 2162
+    },
+    {
+      "rank": 46,
+      "mlbam_id": 805367,
+      "name": "Chase Meidroth",
+      "pa": 643,
+      "pitch_rows": 2649
+    },
+    {
+      "rank": 47,
+      "mlbam_id": 661388,
+      "name": "William Contreras",
+      "pa": 640,
+      "pitch_rows": 2296
+    },
+    {
+      "rank": 48,
+      "mlbam_id": 695657,
+      "name": "Colson Montgomery",
+      "pa": 638,
+      "pitch_rows": 2458
+    },
+    {
+      "rank": 49,
+      "mlbam_id": 702284,
+      "name": "Cole Young",
+      "pa": 638,
+      "pitch_rows": 2425
+    },
+    {
+      "rank": 50,
+      "mlbam_id": 680757,
+      "name": "Steven Kwan",
+      "pa": 637,
+      "pitch_rows": 2625
+    }
+  ],
+  "tables": {
+    "players": 877,
+    "games": 2351,
+    "hitter_seasons": 50,
+    "fangraphs_season_snapshots": 50,
+    "pitches": 133222,
+    "ingestion_runs": 0
+  },
+  "exact_selected_row_parity": true,
+  "foreign_key_check": "PASS",
+  "integrity_check": "PASS",
+  "files": {
+    "hitter_demo.sqlite3": {
+      "bytes": 44138496,
+      "sha256": "bd50b6422bf1cb4214b6db4dff5644bbaec26c8948f76a3857662d8f46680359"
+    },
+    "league_zone_reference_2026.json": {
+      "bytes": 3570,
+      "sha256": "058ad1b05b18cd0ed1d7ff4e88b5968bd3960ed7d20c5e0e5c3e8d0ab026f139"
+    }
+  },
+  "limitations": [
+    "Local candidate only; no deployment.",
+    "Endpoint parity and public reference integration not yet tested.",
+    "Ingestion history omitted intentionally; frozen research assets not modified."
+  ]
+}

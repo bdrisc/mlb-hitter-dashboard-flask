@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}MLB Hitter Dashboard | Home{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+{% endblock %}
+{% block content %}
+<main class="home-main home-launcher">
+  <section class="hero" aria-labelledby="home-title">
+    <h1 id="home-title">MLB Hitter Dashboard</h1>
+    <p class="home-season">{% if config.PUBLIC_HITTER_SNAPSHOT_DIR %}2026 public demo · 50 hitters by plate appearances{% else %}2025–2026 MLB regular seasons{% endif %}</p>
+  </section>
+  <nav class="home-tools" aria-label="Analysis tools">
+    <a class="home-tool home-tool-primary" href="{{ url_for('main.hitter_dashboard') }}">
+      <h2>Hitter Report</h2>
+      <p>Player statistics, pitch analysis and swing mechanics.</p>
+      <span class="home-tool-action">Open report <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="home-tool" href="{{ url_for('main.contact_explorer') }}">
+      <h2>Contact Space</h2>
+      <p>Explore batted ball outcomes in three dimensions.</p>
+      <span class="home-tool-action">Open explorer <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="home-tool" href="{{ url_for('main.projection_lab') }}">
+      <h2>2027 Projection Lab</h2>
+      <p>Explore wOBA forecasts and what-if scenarios.</p>
+      <span class="home-tool-action">Open lab <span aria-hidden="true">→</span></span>
+    </a>
+  </nav>
+</main>
+{% endblock %}

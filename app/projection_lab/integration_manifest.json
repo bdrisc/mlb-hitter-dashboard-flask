@@ -1,0 +1,19 @@
+{
+  "source_repo": "https://github.com/bdrisc/mlb-woba-projection.git",
+  "revision": "9fa2cf11ce1c1b1e9e9855e86b41dc840e30bfa6",
+  "format": "unchanged frozen upstream",
+  "model_training": "not performed",
+  "source_sha256": {
+    "README.md": "f0959d1e9378c16cbcf32f6bef192f81c3e9f83c0fdf28c1e86fbec9aad73236",
+    "app.js": "a6493581f0381d80e79ae1cbe33cac3182d3bf361d04639701c89f4aa60f453a",
+    "engine.js": "10006b177c2cc4b301c64f62ac6bed37441625c6b181bf99ccbedd0fbb4a9ef0",
+    "engine.py": "82f71900c6ef3ed82e1b6ba31b649ba1d97db7f72afa20f4850570265e3e2aef",
+    "hitter_what_if_app_data.json": "7a7e4517b29dd99c7efae8d6db8230da804356ec16d008c6165df18a2d9e201b",
+    "index.html": "f2e72c4cfb9466a1ce1eb082aa0d12803e15b0edee0b6be178a19f3759dca20a",
+    "plate.svg": "3d0e285a0774b1444c3d5d6944c22d22c5a1977e8615834ea484cace95fc9a03",
+    "player-bios.json": "d1dd34787f4d82f835d4ed2c088f6c637bee0dd3d45a979ad8a5eb97561ccb73",
+    "style.css": "10d7c6faf4260e0c509d7d37af67934f51790e219b36551c6613402fbbdb9b44",
+    "tests/engine.test.cjs": "add9984ad8d0d13a439adc2307fc9dedb492fbda3b064dc26e3330de76062148",
+    "tests/test_python_engine.py": "b80da16eea41f532056ec3273ac374fe11ce76ae4103833d2c201f1579d9d8e4"
+  }
+}

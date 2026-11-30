@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=10000 APP_ENV=production APP_VERSION=public-2026-v1 BEHIND_PROXY=true PUBLIC_HITTER_SNAPSHOT_DIR=/app/public_release_verified
+WORKDIR /app
+RUN groupadd --system app && useradd --system --gid app --create-home app && install -d -o app -g app /app/instance
+COPY phase8_runtime_lock.txt ./
+RUN pip install --no-cache-dir -r phase8_runtime_lock.txt && pip check
+COPY app/ ./app/
+COPY data/swing_plus/ ./data/swing_plus/
+COPY data/reference/ ./data/reference/
+COPY public_release_verified/ ./public_release_verified/
+COPY wsgi.py ./
+USER app
+EXPOSE 10000
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 2 --timeout 90 --worker-tmp-dir /tmp wsgi:app"]

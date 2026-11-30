@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "season": 2026,
+  "scope": "full audited MLB regular season, not demo cohort",
+  "source_pitch_rows": 716792,
+  "cells": [
+    {
+      "batter_side": "L",
+      "zone": 1,
+      "pitches": 16906,
+      "swings": 9579,
+      "whiffs": 2442
+    },
+    {
+      "batter_side": "L",
+      "zone": 2,
+      "pitches": 18610,
+      "swings": 13687,
+      "whiffs": 2765
+    },
+    {
+      "batter_side": "L",
+      "zone": 3,
+      "pitches": 11660,
+      "swings": 8354,
+      "whiffs": 1234
+    },
+    {
+      "batter_side": "L",
+      "zone": 4,
+      "pitches": 22367,
+      "swings": 13986,
+      "whiffs": 2206
+    },
+    {
+      "batter_side": "L",
+      "zone": 5,
+      "pitches": 24961,
+      "swings": 18875,
+      "whiffs": 2047
+    },
+    {
+      "batter_side": "L",
+      "zone": 6,
+      "pitches": 16485,
+      "swings": 11638,
+      "whiffs": 1004
+    },
+    {
+      "batter_side": "L",
+      "zone": 7,
+      "pitches": 18671,
+      "swings": 10921,
+      "whiffs": 2227
+    },
+    {
+      "batter_side": "L",
+      "zone": 8,
+      "pitches": 21995,
+      "swings": 14884,
+      "whiffs": 2329
+    },
+    {
+      "batter_side": "L",
+      "zone": 9,
+      "pitches": 14959,
+      "swings": 9183,
+      "whiffs": 1557
+    },
+    {
+      "batter_side": "L",
+      "zone": 11,
+      "pitches": 51660,
+      "swings": 10423,
+      "whiffs": 3794
+    },
+    {
+      "batter_side": "L",
+      "zone": 12,
+      "pitches": 25313,
+      "swings": 9521,
+      "whiffs": 2622
+    },
+    {
+      "batter_side": "L",
+      "zone": 13,
+      "pitches": 55148,
+      "swings": 17983,
+      "whiffs": 8242
+    },
+    {
+      "batter_side": "L",
+      "zone": 14,
+      "pitches": 51405,
+      "swings": 16698,
+      "whiffs": 8456
+    },
+    {
+      "batter_side": "R",
+      "zone": 1,
+      "pitches": 14115,
+      "swings": 9729,
+      "whiffs": 1456
+    },
+    {
+      "batter_side": "R",
+      "zone": 2,
+      "pitches": 19314,
+      "swings": 14176,
+      "whiffs": 2743
+    },
+    {
+      "batter_side": "R",
+      "zone": 3,
+      "pitches": 15734,
+      "swings": 9474,
+      "whiffs": 2414
+    },
+    {
+      "batter_side": "R",
+      "zone": 4,
+      "pitches": 17563,
+      "swings": 12362,
+      "whiffs": 961
+    },
+    {
+      "batter_side": "R",
+      "zone": 5,
+      "pitches": 26193,
+      "swings": 19445,
+      "whiffs": 2169
+    },
+    {
+      "batter_side": "R",
+      "zone": 6,
+      "pitches": 23371,
+      "swings": 15064,
+      "whiffs": 2466
+    },
+    {
+      "batter_side": "R",
+      "zone": 7,
+      "pitches": 13706,
+      "swings": 8371,
+      "whiffs": 1400
+    },
+    {
+      "batter_side": "R",
+      "zone": 8,
+      "pitches": 21600,
+      "swings": 14428,
+      "whiffs": 2280
+    },
+    {
+      "batter_side": "R",
+      "zone": 9,
+      "pitches": 21027,
+      "swings": 12199,
+      "whiffs": 2700
+    },
+    {
+      "batter_side": "R",
+      "zone": 11,
+      "pitches": 35045,
+      "swings": 12031,
+      "whiffs": 3402
+    },
+    {
+      "batter_side": "R",
+      "zone": 12,
+      "pitches": 40659,
+      "swings": 10794,
+      "whiffs": 3816
+    },
+    {
+      "batter_side": "R",
+      "zone": 13,
+      "pitches": 39392,
+      "swings": 13444,
+      "whiffs": 6122
+    },
+    {
+      "batter_side": "R",
+      "zone": 14,
+      "pitches": 76243,
+      "swings": 23322,
+      "whiffs": 12519
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+/* Phase 6 additions only: original upstream page structure/colors remain. */
+.phase6-return{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 0;padding:10px 14px;background:#ecf4f5;border:1px solid #cddfe5;border-radius:9px;color:#506b7c;font-size:.8rem}
+.phase6-return a{font-weight:700;color:#0b6174;text-decoration:none}
+.phase6-return a:hover{text-decoration:underline}
+.phase6-deeplink-status{margin:13px 0 -11px;padding:9px 12px;background:#f1f7f7;border-left:3px solid #0d7b87;font-size:.79rem;color:#355562;line-height:1.5}
+.phase6-deeplink-status:empty{display:none}
+.phase6-deeplink-status.warning{background:#fff7eb;border-color:#b86d21;color:#80511d}
+@media(max-width:600px){.phase6-return{align-items:flex-start;flex-direction:column}}
+
+/* Compact iframe presentation only; pinned engine, inputs and warnings unchanged. */
+html.projection-compact{--page:#fff;--card:#fff;--ink:#233947;--muted:#657681;--line:#dce5e9;--accent:#0b4052;--accent-on-dark:#d6ecee;--focus:#0b7787;--selected:#8dc8c8;--serif:system-ui,sans-serif}
+.projection-compact .wrap{width:100%;max-width:none;padding:2px 4px 8px;margin:0}
+.projection-compact .phase6-return,.projection-compact .page-head,.projection-compact .filter-hitter,.projection-compact .filter-search,.projection-compact .data-actions{display:none}
+.projection-compact .phase6-deeplink-status{margin:0 0 8px;padding:6px 9px;background:#f2f6f7;font-weight:650}
+.projection-compact .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:8px 0}
+.projection-compact .edit-area{margin-bottom:10px}
+.projection-compact .result-header{padding:9px 12px}
+.projection-compact .results{width:100%}
+.projection-compact .primary,.projection-compact .segments input:checked+span{background:#0b6675;border-color:#0b6675}
+.projection-compact .edit{background:#f7f9fa;border-color:#e0e7eb}
+.projection-compact .table-wrap thead th{background:#f1f5f7;text-transform:none}
+.projection-compact .table-wrap th,.projection-compact .table-wrap td{padding:5px 8px;font-size:12px}
+.projection-compact .scoregrid{padding:7px 0}
+.projection-compact .player-bio{display:none}
+.projection-compact .result-header h2{font-size:17px}
+.projection-compact .result-header .eyebrow{text-transform:none}
