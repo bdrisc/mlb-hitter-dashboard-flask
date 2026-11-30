@@ -93,6 +93,26 @@ def run(url, channel, out):
                         actual=card.locator(f'[data-side="{profile["side"]}"] strong').inner_text()
                         if value is None: require(actual=='—','Unexpected Swing+ score')
                         else: require(abs(float(actual)-value)<=0.500001 and actual==str(int(float(actual))),'Displayed OOF Swing+ mismatch')
+            def projection_ready(player_id, name):
+                # The iframe is lazy-loaded. Its previous document can remain
+                # visible until navigation commits, even after its src changes.
+                selector='#projection-lab-frame'
+                page.locator(selector).scroll_into_view_if_needed()
+                page.wait_for_function("""([selector,id,name])=>{
+                    try {
+                        const f=document.querySelector(selector),d=f.contentDocument;
+                        if(f.hidden||!d||d.readyState!=='complete')return false;
+                        const u=new URL(f.contentWindow.location.href);
+                        const w=d.querySelector('#workbench'),p=d.querySelector('#player');
+                        const title=d.querySelector('#out-head'),baseline=d.querySelector('#baseline');
+                        const status=d.querySelector('#phase6-deeplink-status');
+                        return u.pathname==='/projection-lab/'&&u.searchParams.get('compact')==='1'&&
+                          u.searchParams.get('mlbam_id')===id&&w&&!w.hidden&&p?.value===id&&
+                          title?.textContent.trim()===name&&status?.textContent.includes('2027 Forecast')&&
+                          !!baseline?.textContent.trim()&&baseline.textContent.trim()!=='—';
+                    } catch (_) { return false; }
+                }""",arg=[selector,str(player_id),name],timeout=60000)
+                return page.frame_locator(selector)
             def visual_ready():
                 expect(page.locator('#visual-state')).to_contain_text('selected pitch rows')
                 require(not page.locator('#error').is_visible(), 'Dashboard error')
@@ -225,6 +245,9 @@ def run(url, channel, out):
                 stage='player switch and public season restriction'
                 other=choose(665487,2026);require(other['player']['mlbam_id']==665487,'Tatis not loaded')
                 expect(page.locator('#player-name')).to_contain_text('Tatis')
+                # Complete the intermediate lazy iframe navigation before switching back.
+                tatis_name=page.locator('#player-name').inner_text().strip()
+                projection_ready(665487,tatis_name)
                 require(page.locator('#season option').all_text_contents()==['2026'],'Unexpected public season choices')
                 choose(547180,2026)
                 expect(page.locator('#player-name')).to_have_text('Bryce Harper')
@@ -235,13 +258,13 @@ def run(url, channel, out):
                 expect(frame.locator('#profileCount')).to_contain_text('2026');mark(stage)
                 stage='Projection Lab deep link and scenario modes'
                 link=page.locator('#projection-lab-link');expect(link).to_have_attribute('href','/projection-lab/?mlbam_id=547180')
-                page.locator('#projection-lab-frame').scroll_into_view_if_needed()
-                proj=page.frame_locator('#projection-lab-frame')
+                proj=projection_ready(547180,'Bryce Harper')
                 expect(proj.locator('#workbench')).to_be_visible()
                 expect(proj.locator('#player')).to_have_value('547180')
                 expect(proj.locator('#out-head')).to_have_text('Bryce Harper')
                 expect(proj.locator('#baseline')).not_to_have_text('—')
                 baseline=proj.locator('#baseline').inner_text()
+                stage='Projection Lab deep link and scenario modes'
                 metric=proj.locator('#metric').evaluate('s=>Array.from(s.options).find(o=>!o.disabled && o.value)?.value')
                 require(bool(metric),'No editable scenario metric')
                 proj.locator('#metric').select_option(metric);proj.locator('#add').click()
@@ -261,7 +284,10 @@ def run(url, channel, out):
                 expect(proj.locator('#scenario')).to_have_text(baseline)
                 require(overflow()<=2,'Projection Lab horizontal overflow');mark(stage)
             except Exception as exc:
+                import traceback
                 result['failed_stage']=stage;result['error']=type(exc).__name__+': '+str(exc)[:1500]
+                result['traceback']=traceback.format_exc()[-4000:]
+                result['frame_urls']=[f.url for f in page.frames]
                 try: page.screenshot(path=str(out/f'failure_{width}.png'))
                 except Exception: pass
             result.update(page_errors=errors,local_http_errors=http_errors,passed=tuple(checks)==EXPECTED_CHECKS and not errors and not http_errors and 'error' not in result)
