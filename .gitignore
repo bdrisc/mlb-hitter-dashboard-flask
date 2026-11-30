@@ -12,3 +12,9 @@ instance/
 
 # Private and candidate video sidecars and coverage reports
 outputs/
+# Deny arbitrary local database artifacts; permit only the two sealed public SQLite files.
+*.sqlite
+*.sqlite3
+*.db
+!public_release_verified/hitter_demo.sqlite3
+!data/public_video_links.sqlite3

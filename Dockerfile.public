@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir -r phase8_runtime_lock.txt && pip check
 COPY app/ ./app/
 COPY data/swing_plus/ ./data/swing_plus/
 COPY data/reference/ ./data/reference/
+COPY data/public_video_links.sqlite3 ./data/public_video_links.sqlite3
 COPY public_release_verified/ ./public_release_verified/
 COPY wsgi.py ./
 USER app
