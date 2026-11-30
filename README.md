@@ -10,13 +10,8 @@ A Flask-based analytical platform that connects pitch-level results, swing decis
 
 ## Dashboard preview
 
-*Screenshots captured from the hosted 2026 report during the live browser audit.*
-
 ![Hitter performance and bat tracking](docs/images/hitter-performance.png)
 
-![Batted ball contact map](docs/images/hitter-contact-map.png)
-
-![Projection Lab linked scenario](docs/images/hitter-projection.png)
 
 ## Features
 
