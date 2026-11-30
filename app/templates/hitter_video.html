@@ -1,0 +1,63 @@
+<section class="dashboard-section pitch-video-section" aria-labelledby="pitch-video-heading">
+  <details id="pitch-video-section" open>
+    <summary class="section-heading">
+      <h2 id="pitch-video-heading">Video</h2>
+      <span class="pitch-video-summary-hint"><span class="pitch-video-open-label">Collapse</span><span class="pitch-video-closed-label">Expand</span> <span aria-hidden="true" class="pitch-video-chevron">⌄</span></span>
+    </summary>
+    <div class="pitch-video-controls pitch-video-filterbar">
+      <label class="field" for="pitch-video-outcome">
+        <span>Result</span>
+        <select id="pitch-video-outcome">
+        <option value="">All results</option>
+        <option value="whiff">Whiffs</option>
+        <option value="called_strike">Called strikes</option>
+        <option value="hard_contact">Hard contact</option>
+        <option value="home_run">Home runs</option>
+        <option value="swing">Swings</option>
+        <option value="take">Takes</option>
+        <option value="chase">Chases</option>
+        <option value="in_zone_take">In-zone takes</option>
+        <option value="foul">Fouls</option>
+        <option value="in_play">Statistical balls in play</option>
+        <option value="barrel">Barrels</option>
+        <option value="hit">Hits</option>
+        <option value="strikeout">Strikeouts</option>
+        <option value="walk">Walks</option>
+        </select>
+      </label>
+      <p id="pitch-video-status" role="status">Select a hitter and apply filters.</p>
+    </div>
+    <div id="pitch-video-review" hidden>
+      <div id="pitch-video-stage" class="pitch-video-stage">
+        <video id="pitch-video-player" controls playsinline preload="metadata" hidden></video>
+        <div class="pitch-video-current">
+          <div><span class="pitch-video-eyebrow">Selected pitch</span><p id="pitch-video-description" aria-live="polite"></p><p id="pitch-video-metrics"></p></div>
+          <div class="pitch-video-actions">
+            <a id="pitch-video-link" class="button button-primary" target="_blank" rel="noopener noreferrer">Watch in MLB Film Room ↗</a>
+            <button type="button" id="pitch-video-fullscreen" class="button button-secondary" aria-pressed="false" hidden>Theater Mode</button>
+          </div>
+        </div>
+        <p id="pitch-video-message" role="status"></p>
+      </div>
+      <div class="pitch-video-controls pitch-video-navigation">
+        <div class="pitch-video-actions">
+          <button type="button" class="button button-secondary" id="pitch-video-prev">← Previous pitch</button>
+          <span id="pitch-video-position" aria-live="polite"></span>
+          <button type="button" class="button button-secondary" id="pitch-video-next">Next pitch →</button>
+        </div>
+        <div class="pitch-video-actions">
+          <button type="button" class="text-button" id="pitch-video-prev-page">Previous page</button>
+          <button type="button" class="text-button" id="pitch-video-next-page">Next page</button>
+        </div>
+      </div>
+      <div class="pitch-video-queue-heading"><h3>Pitch queue</h3><span>Click any pitch to select it</span></div>
+      <div class="pitch-video-table-wrap" tabindex="0" aria-label="Pitch queue">
+        <table class="pitch-video-table">
+          <thead><tr><th>Date</th><th>Inning</th><th>Pitch</th><th>MPH</th>
+            <th>Count</th><th>Hand</th><th>Pitcher</th><th>Result</th><th>EV</th><th>LA</th><th>Bat Speed</th><th>Film</th></tr></thead>
+          <tbody id="pitch-video-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section>
