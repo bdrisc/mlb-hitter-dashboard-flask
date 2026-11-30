@@ -213,3 +213,7 @@ def hitter_phase7_discipline(mlbam_id: int):
     if result is None:
         return jsonify(error='hitter_season_not_found',mlbam_id=mlbam_id,season=year),404
     return jsonify(result)
+
+# Hitter Video Review (additive endpoints only).
+from app.blueprints.video_api import register_video_routes
+register_video_routes(api)

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}MLB Hitter Dashboard | Hitter Performance{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='hitter_report_compact.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='hitter-video.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='hitter_report_compact.css') }}">{% endblock %}
 {% block content %}
 <main class="dashboard-shell phase3-dashboard" id="hitter-app">
   <section class="dashboard-intro">
@@ -73,6 +73,7 @@
       </div>
       
     </section>
+    {% include "hitter_video.html" %}
     <section class="dashboard-section" id="contact-space-section" aria-labelledby="contact-space-heading">
       <div class="section-heading contact-embed-heading">
         <div>
@@ -99,4 +100,4 @@
   </div>
 </main>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static',filename='hitter_phase4_visuals.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_contact_embed.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase5.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase6.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase3.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='hitter-video.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase4_visuals.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_contact_embed.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase5.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase6.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase3.js') }}" defer></script>{% endblock %}

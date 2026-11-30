@@ -36,3 +36,5 @@
 !public_release_verified/league_zone_reference_2026.json
 !public_release_verified/public_reference_support.json
 !public_release_verified/parity_report.json
+# Only the independently audited 50-hitter official-link sidecar.
+!data/public_video_links.sqlite3

@@ -83,7 +83,7 @@
     const sel=$('hitter');sel.replaceChildren(option('','Select a hitter…'));
     for(const hitter of roster)sel.append(option(hitter.mlbam_id,`${hitter.name} · MLB ${hitter.mlbam_id}`));
     if(selectedId && roster.some(x=>Number(x.mlbam_id)===selectedId))sel.value=String(selectedId);
-    else {selectedId=null;sel.value='';}
+    else {if(selectedId){++requestId;if(controller)controller.abort();window.HitterVideo?.clear();$('profile').hidden=true;$('empty').hidden=false;$('loading').hidden=true;$('apply-filters').disabled=false;}selectedId=null;sel.value='';}
     $('filter-status').textContent=`${fmt(roster.length)} hitters · ${year}`;
   }
   function filterParams(){
@@ -248,20 +248,23 @@
   async function loadProfile(){
     if(!selectedId){error('Choose a hitter before loading a report.');return;}
     const thisRequest=++requestId;
+    const appliedId=selectedId, appliedParams=filterParams();
+    window.HitterVideo?.clear();
     if(controller)controller.abort();controller=new AbortController();
     error('');$('loading').hidden=false;$('apply-filters').disabled=true;
     try{
-      const data=await api(`hitters/${selectedId}/analysis?`+filterParams().toString(),controller.signal);
-      if(thisRequest!==requestId)return;
+      const data=await api(`hitters/${appliedId}/analysis?`+appliedParams.toString(),controller.signal);
+      if(thisRequest!==requestId || appliedId!==selectedId)return;
       lastAnalysis=data;fillTeamOptions(data);fillHero(data);fillOverview(data);fillGroups(data);fillPlatoon(data);
       const contactLink=$('contact-space-link');
       if(contactLink)contactLink.href='/contact-explorer/?'+new URLSearchParams({mlbam_id:String(selectedId),year:$('season').value}).toString();
       if(window.HitterPhase4)window.HitterPhase4.loading();
 
       $('empty').hidden=true;$('profile').hidden=false;
+      window.HitterVideo?.setScope(appliedId,appliedParams);
       window.dispatchEvent(new CustomEvent('hitter:profile-ready',{detail:{mlbamId:selectedId,season:Number(data.season)}}));
       try {
-        const visuals=await api(`hitters/${selectedId}/visuals?`+filterParams().toString(),controller.signal);
+        const visuals=await api(`hitters/${appliedId}/visuals?`+appliedParams.toString(),controller.signal);
         if(thisRequest===requestId && window.HitterPhase4)window.HitterPhase4.render(visuals);
       } catch(chartError) {
         if(chartError.name!=='AbortError'&&thisRequest===requestId&&window.HitterPhase4)window.HitterPhase4.error(chartError.message);
@@ -300,7 +303,7 @@
         for(const id of ['date-from','date-to']){ $(id).min=`${season}-01-01`; $(id).max=`${season}-12-31`; }
       };changeDates();
       $('season').addEventListener('change',async()=>{
-        ++requestId;if(controller)controller.abort();$('profile').hidden=true;$('empty').hidden=false;
+        ++requestId;if(controller)controller.abort();window.HitterVideo?.clear();$('profile').hidden=true;$('empty').hidden=false;
         $('date-from').value='';$('date-to').value='';$('bucket').value='';$('zones').value='';setCounts([]);
         $('team').replaceChildren(option('','All Teams'));$('opponent').replaceChildren(option('','All Opponents'));changeDates();
         try{await refreshHitters();}catch(err){error(err.message);}
@@ -309,6 +312,8 @@
         clearTimeout(searchTimer);searchTimer=setTimeout(()=>refreshHitters().catch(err=>error(err.message)),250);
       });
       $('hitter').addEventListener('change',()=>{
+        ++requestId;if(controller)controller.abort();window.HitterVideo?.clear();
+        $('loading').hidden=true;$('apply-filters').disabled=false;
         selectedId=Number($('hitter').value)||null;
         $('team').replaceChildren(option('','All Teams'));$('opponent').replaceChildren(option('','All Opponents'));
         $('bucket').value='';$('zones').value='';setCounts([]);$('profile').hidden=true;
