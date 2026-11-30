@@ -6,7 +6,7 @@ A Flask-based analytical platform that connects pitch-level results, swing decis
 
 **[Open the live Hitter Dashboard](https://mlb-hitter-dashboard-flask.onrender.com/hitter-dashboard)** · **[Batted Ball Explorer](https://mlb-hitter-dashboard-flask.onrender.com/contact-explorer/)** · **[2027 Projection Lab](https://mlb-hitter-dashboard-flask.onrender.com/projection-lab/)**
 
-> Hosted on Render's free tier; the first request after inactivity may take longer. Deployment of release `ff09344` is confirmed. The independent hosted API and browser audit is pending. Third-party data redistribution clearance has not been verified.
+> Hosted on Render's free tier; the first request after inactivity may take longer. Deployment of release `ff09344` is confirmed. The hosted API audit passed all 700 comparisons across 50 hitters; hosted browser validation is pending. Third-party data redistribution clearance has not been verified.
 
 ## Features
 
@@ -32,6 +32,7 @@ Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. Th
 | Full-local vs public-sample endpoint response pairs | 3,000 matched |
 | Snapshot vs local production-container HTTP response pairs | 700 matched |
 | Frozen assets and public snapshot file hashes in image | 56 matched |
+| [Hosted API response pairs](docs/LIVE_API_AUDIT.json) | 700 matched |
 
 The production container passed a 512 MiB memory cap in a sequential test. This is not a hosted-load or exhaustive filter-combination certification, or a model refit.
 
