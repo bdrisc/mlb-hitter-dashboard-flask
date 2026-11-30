@@ -1,0 +1,135 @@
+name: Live release verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-release-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install runtime and browser
+        run: |
+          python -m pip install -r phase8_runtime_lock.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Compare sealed snapshot against hosted APIs
+        run: |
+          mkdir -p live-audit
+          python - <<'PY'
+          import hashlib, json, time
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.parse import urlencode
+          from app import create_app
+          from app.services.public_snapshot import load_snapshot, require_parity_seal
+          from tools.audit_public_hitter_snapshot import compare
+
+          base='https://mlb-hitter-dashboard-flask.onrender.com'
+          folder=Path('public_release_verified').resolve()
+          assert hashlib.sha256((folder/'hitter_demo.sqlite3').read_bytes()).hexdigest()=='bd50b6422bf1cb4214b6db4dff5644bbaec26c8948f76a3857662d8f46680359'
+          assert hashlib.sha256((folder/'manifest.json').read_bytes()).hexdigest()=='9b4d37a21f83afe0bf80dbfa21378595e0d6172c8d11b94539741e586f46138c'
+          require_parity_seal(folder)
+          ids=[x['mlbam_id'] for x in load_snapshot(folder)['manifest']['cohort']]
+          assert len(ids)==50 and len(set(ids))==50
+          app=create_app({'APP_ENV':'development','TESTING':True,'PUBLIC_HITTER_SNAPSHOT_DIR':str(folder)})
+          client=app.test_client()
+          def get(path):
+              with urlopen(base+path,timeout=90) as r:
+                  return json.load(r)
+          report={'status':'LIVE_API_FAIL','snapshot_sha256':'bd50b6422bf1cb4214b6db4dff5644bbaec26c8948f76a3857662d8f46680359','hitters':len(ids),'compared':0,'failures':[],'scope':'All 50 default profiles and two sampled combined filters; sequential hosted HTTP; not a load test.'}
+          try:
+              assert get('/api/v1/live')['version']=='public-2026-v1'
+              assert get('/api/v1/seasons')=={'seasons':[2026]}
+              directory=get('/api/v1/hitters?season=2026&limit=1000')
+              assert directory['count']==50 and {x['mlbam_id'] for x in directory['hitters']}==set(ids)
+              for i,pid in enumerate(ids,1):
+                  for params in ({},{'zones':'1,5,9','count':'0-0,1-0'},{'zones':'11,14','count':'1-2,2-2','pitcher_hand':'R'}):
+                      routes=['analysis','visuals','swing-mechanics','decision-quality']+(['profile','stats'] if not params else [])
+                      for route in routes:
+                          path=f'/api/v1/hitters/{pid}/{route}?'+urlencode({'season':2026,**params})
+                          local=client.get(path)
+                          assert local.status_code==200,path
+                          remote=get(path)
+                          diff=compare(local.get_json(),remote)
+                          report['compared']+=1
+                          if diff:
+                              report['failures'].append({'path':path,'difference':diff})
+                              raise AssertionError(path+': '+diff)
+                          time.sleep(0.05)
+                  print(f'{i}/50 checked',flush=True)
+              assert report['compared']==700
+              report['status']='LIVE_API_PASS'
+          except Exception as exc:
+              report['error']=str(exc)[:1000]
+              raise
+          finally:
+              Path('live-audit/api.json').write_text(json.dumps(report,indent=2)+'\n')
+              print(json.dumps(report,indent=2))
+          PY
+      - name: Hosted responsive browser checks
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          # Reuse the established browser audit with a fixed hosted target
+          # and the 2026-only public cohort rather than Judge/Soto.
+          path=Path('tools/audit_phase8_browser_extended.py')
+          s=path.read_text()
+          s=s.replace("u.scheme in ('http', 'https') and u.hostname in ('localhost', '127.0.0.1', '::1')", "u.scheme == 'https' and u.hostname == 'mlb-hitter-dashboard-flask.onrender.com'")
+          s=s.replace("592450","547180").replace("665742","665487").replace("Aaron Judge","Bryce Harper").replace("Judge 2026","Harper 2026").replace("Soto not loaded","Tatis not loaded").replace("to_contain_text('Soto')","to_contain_text('Tatis')")
+          start=s.index("                with page.expect_response(lambda r:'/api/v1/hitters?'")
+          end=s.index("                stage='Projection Lab deep link",start)
+          s=s[:start]+"""                require(page.locator('#season option').all_text_contents()==['2026'],'Unexpected public season choices')
+                choose(547180,2026)
+                expect(page.locator('#player-name')).to_have_text('Bryce Harper')
+                iframe.scroll_into_view_if_needed()
+                expect(frame.locator('#profileTitle')).to_have_text('Bryce Harper')
+                expect(frame.locator('#profileCount')).to_contain_text('2026');mark(stage)
+          """+s[end:]
+          s=s.replace("player and season switches","player switch and public season restriction").replace("Selected local browser flows;","Selected hosted browser flows;")
+          namespace={'__name__':'hosted_audit'}
+          exec(compile(s,str(path),'exec'),namespace)
+          out=Path('live-audit/browser')
+          report=namespace['run']('https://mlb-hitter-dashboard-flask.onrender.com','',out)
+          (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps(report,indent=2))
+          assert report['status']=='PHASE8_BROWSER_EXTENDED_PASS'
+          PY
+      - name: Save audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-release-evidence
+          path: live-audit/
+          retention-days: 7
+      - name: Publish verified screenshots and results
+        if: success()
+        run: |
+          mkdir -p docs/images
+          cp live-audit/browser/performance_metrics_1440.png docs/images/hitter-performance.png
+          cp live-audit/browser/contact_map_1440.png docs/images/hitter-contact-map.png
+          cp live-audit/browser/projection_linked_1440.png docs/images/hitter-projection.png
+          cp live-audit/api.json docs/LIVE_API_AUDIT.json
+          cp live-audit/browser/report.json docs/LIVE_BROWSER_AUDIT.json
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md')
+          s=p.read_text()
+          s=s.replace('The independent hosted API and browser audit is pending.', 'Hosted API and responsive browser checks passed (see validation below).')
+          s=s.replace('## Features','## Dashboard preview\n\n*Screenshots captured from the hosted 2026 report during the live browser audit.*\n\n![Hitter performance and bat tracking](docs/images/hitter-performance.png)\n\n![Batted ball contact map](docs/images/hitter-contact-map.png)\n\n![Projection Lab linked scenario](docs/images/hitter-projection.png)\n\n## Features',1)
+          s=s.replace('| Frozen assets and public snapshot file hashes in image | 56 matched |','| Frozen assets and public snapshot file hashes in image | 56 matched |\n| [Hosted API response pairs](docs/LIVE_API_AUDIT.json) | 700 matched |\n| [Hosted responsive browser workflows](docs/LIVE_BROWSER_AUDIT.json) | 27 passed |')
+          p.write_text(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/images/hitter-performance.png docs/images/hitter-contact-map.png docs/images/hitter-projection.png docs/LIVE_API_AUDIT.json docs/LIVE_BROWSER_AUDIT.json
+          git commit -m "Document verified live dashboard and browser screenshots"
+          git push origin HEAD:main
