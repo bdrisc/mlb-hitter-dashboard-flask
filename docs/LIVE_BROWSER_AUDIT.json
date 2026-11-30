@@ -1,0 +1,66 @@
+{
+  "status": "PHASE8_BROWSER_EXTENDED_PASS",
+  "viewports": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "Harper 2026 / responsive navigation",
+        "charts and heatmap modes",
+        "pitch grouping and keyboard focus",
+        "Platoon row filter and toggle",
+        "Zone and count multi-select",
+        "Consolidated Bat Tracking",
+        "embedded Contact Space",
+        "player switch and public season restriction",
+        "Projection Lab deep link and scenario modes"
+      ],
+      "page_errors": [],
+      "local_http_errors": [],
+      "passed": true
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "checks": [
+        "Harper 2026 / responsive navigation",
+        "charts and heatmap modes",
+        "pitch grouping and keyboard focus",
+        "Platoon row filter and toggle",
+        "Zone and count multi-select",
+        "Consolidated Bat Tracking",
+        "embedded Contact Space",
+        "player switch and public season restriction",
+        "Projection Lab deep link and scenario modes"
+      ],
+      "page_errors": [],
+      "local_http_errors": [],
+      "passed": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "Harper 2026 / responsive navigation",
+        "charts and heatmap modes",
+        "pitch grouping and keyboard focus",
+        "Platoon row filter and toggle",
+        "Zone and count multi-select",
+        "Consolidated Bat Tracking",
+        "embedded Contact Space",
+        "player switch and public season restriction",
+        "Projection Lab deep link and scenario modes"
+      ],
+      "page_errors": [],
+      "local_http_errors": [],
+      "passed": true
+    }
+  ],
+  "scope": "Selected hosted browser flows; no deployment, no model refit, no exhaustive UI combinations. Canvas screenshot review remains separate."
+}

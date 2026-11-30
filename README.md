@@ -6,7 +6,17 @@ A Flask-based analytical platform that connects pitch-level results, swing decis
 
 **[Open the live Hitter Dashboard](https://mlb-hitter-dashboard-flask.onrender.com/hitter-dashboard)** · **[Batted Ball Explorer](https://mlb-hitter-dashboard-flask.onrender.com/contact-explorer/)** · **[2027 Projection Lab](https://mlb-hitter-dashboard-flask.onrender.com/projection-lab/)**
 
-> Hosted on Render's free tier; the first request after inactivity may take longer. Deployment of release `ff09344` is confirmed. The hosted API audit passed all 700 comparisons across 50 hitters; hosted browser validation is pending. Third-party data redistribution clearance has not been verified.
+> Hosted on Render's free tier; the first request after inactivity may take longer. Deployment of release `ff09344` is confirmed. Hosted API and responsive browser checks passed (see validation below). Third-party data redistribution clearance has not been verified.
+
+## Dashboard preview
+
+*Screenshots captured from the hosted 2026 report during the live browser audit.*
+
+![Hitter performance and bat tracking](docs/images/hitter-performance.png)
+
+![Batted ball contact map](docs/images/hitter-contact-map.png)
+
+![Projection Lab linked scenario](docs/images/hitter-projection.png)
 
 ## Features
 
@@ -33,6 +43,7 @@ Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. Th
 | Snapshot vs local production-container HTTP response pairs | 700 matched |
 | Frozen assets and public snapshot file hashes in image | 56 matched |
 | [Hosted API response pairs](docs/LIVE_API_AUDIT.json) | 700 matched |
+| [Hosted responsive browser workflows](docs/LIVE_BROWSER_AUDIT.json) | 27 passed |
 
 The production container passed a 512 MiB memory cap in a sequential test. This is not a hosted-load or exhaustive filter-combination certification, or a model refit.
 
