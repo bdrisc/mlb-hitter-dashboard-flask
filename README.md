@@ -4,7 +4,9 @@
 
 A Flask-based analytical platform that connects pitch-level results, swing decisions, bat tracking, three-dimensional contact modeling and forward-looking hitter projections. Built as a companion to the [MLB Pitcher Dashboard](https://github.com/bdrisc/mlb-pitcher-dashboard-flask).
 
-> **Release candidate:** locally validated; live link pending. The data and research exports in this staging folder are for local review only until distribution rights have been confirmed.
+**[Open the live Hitter Dashboard](https://mlb-hitter-dashboard-flask.onrender.com/hitter-dashboard)** · **[Batted Ball Explorer](https://mlb-hitter-dashboard-flask.onrender.com/contact-explorer/)** · **[2027 Projection Lab](https://mlb-hitter-dashboard-flask.onrender.com/projection-lab/)**
+
+> Hosted on Render's free tier; the first request after inactivity may take longer. Deployment of release `ff09344` is confirmed. The independent hosted API and browser audit is pending. Third-party data redistribution clearance has not been verified.
 
 ## Features
 
@@ -16,7 +18,7 @@ A Flask-based analytical platform that connects pitch-level results, swing decis
 
 ## Data scope and architecture
 
-The proposed public Hitter Report contains 50 hitters ranked by published 2026 plate appearances (MLBAM ID breaks ties), preserving all 133,222 selected pitch records. The full local version contains 1,429,320 pitches and 1,335 hitter-season profiles across 2025–2026. The separate research tools retain their original frozen cohorts and are not limited to those 50 hitters.
+The public Hitter Report contains 50 hitters ranked by published 2026 plate appearances (MLBAM ID breaks ties), preserving all 133,222 selected pitch records. The full local version contains 1,429,320 pitches and 1,335 hitter-season profiles across 2025–2026. The separate research tools retain their original frozen cohorts and are not limited to those 50 hitters.
 
 Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. The public service uses a sealed read-only SQLite snapshot; no hosted database or startup data refresh is required. Full-league heatmap and decision references are preserved independently of the cohort. Two verified scoring-credit support rows preserve official batting attribution.
 
@@ -33,7 +35,7 @@ Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. Th
 
 The production container passed a 512 MiB memory cap in a sequential test. This is not a hosted-load or exhaustive filter-combination certification, or a model refit.
 
-## Run the sealed candidate locally
+## Run the sealed release locally
 
 With Docker running, from this directory (PowerShell):
 
