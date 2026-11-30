@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/live-release-verification.yml'
+      - 'tools/audit_live_browser.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -60,7 +61,7 @@ jobs:
           s=p.read_text()
           s=s.replace('The hosted API audit passed all 700 comparisons across 50 hitters; hosted browser validation is pending.', 'Hosted API and responsive browser checks passed (see validation below).')
           if '## Dashboard preview' not in s: s=s.replace('## Features','## Dashboard preview\n\n*Screenshots captured from the hosted 2026 report during the live browser audit.*\n\n![Hitter performance and bat tracking](docs/images/hitter-performance.png)\n\n![Batted ball contact map](docs/images/hitter-contact-map.png)\n\n![Projection Lab linked scenario](docs/images/hitter-projection.png)\n\n## Features',1)
-          s=s.replace('| [Hosted API response pairs](docs/LIVE_API_AUDIT.json) | 700 matched |','| [Hosted API response pairs](docs/LIVE_API_AUDIT.json) | 700 matched |\n| [Hosted responsive browser workflows](docs/LIVE_BROWSER_AUDIT.json) | 27 passed |')
+          if 'Hosted responsive browser workflows' not in s: s=s.replace('| [Hosted API response pairs](docs/LIVE_API_AUDIT.json) | 700 matched |','| [Hosted API response pairs](docs/LIVE_API_AUDIT.json) | 700 matched |\n| [Hosted responsive browser workflows](docs/LIVE_BROWSER_AUDIT.json) | 27 passed |')
           p.write_text(s)
           PY
           git config user.name "github-actions[bot]"
