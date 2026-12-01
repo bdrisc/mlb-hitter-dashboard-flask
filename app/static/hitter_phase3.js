@@ -296,6 +296,13 @@
       const year=$('season');year.replaceChildren();
       for(const s of (years.seasons||[]))year.append(option(s,s));
       if(years.seasons?.includes(2026))year.value='2026';
+      // MLB Hub deep links use exact MLBAM identity and an available season.
+      const deepLink=new URLSearchParams(window.location.search);
+      const requestedSeason=deepLink.get('season');
+      const requestedId=deepLink.get('hitter_id');
+      const seasonAvailable=!requestedSeason || (years.seasons||[]).map(String).includes(requestedSeason);
+      if(requestedSeason && seasonAvailable)year.value=requestedSeason;
+      if(seasonAvailable && requestedId && /^[1-9][0-9]{0,9}$/.test(requestedId))selectedId=Number(requestedId);
       for(let balls=0;balls<=3;balls++)for(let strikes=0;strikes<=2;strikes++)$('count').append(option(`${balls}-${strikes}`,`${balls}-${strikes}`));
       drawCoverage(coverage);await refreshHitters();
       const changeDates=()=>{
@@ -337,6 +344,9 @@
         if(selectedId)loadProfile();
       });
       syncModes();
+      if(selectedId)await loadProfile();
+      else if(!seasonAvailable)error('Requested season is unavailable. Choose an available season.');
+      else if(requestedId)error('Requested hitter is unavailable for the selected season. Choose a hitter from the directory.');
     }catch(e){error('Dashboard initialization failed: '+e.message);$('filter-status').textContent='API unavailable';}
   }
   init();
