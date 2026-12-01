@@ -48,7 +48,7 @@ function loadPack(d){
   edits={};
   last=null;
   document.body.dataset.loaded='true';
-  $('dataset').textContent=data.rows.length+' hitters';
+  $('dataset').textContent=data.rows.length+' hitters · Challenger F';
   loadPlayerBios();
   $('search').value='';
   fillPlayers(true);
@@ -178,6 +178,7 @@ function runScenario(){
     const constrained=last.details.filter(r=>Number.isFinite(r.rule)&&Math.abs(r.rule)>=.005).length;
     $('summary').textContent=Object.keys(edits).length+' locked · '+moved+' linked adjustments · '+constrained+' rule adjustments';
     const warnings=[];
+    if(player.profile_coverage==='seven_core_skills_only')warnings.push('Seven core skills available; advanced measurements have not been recovered for this hitter.');
     if(last.beyond.length)warnings.push('Outside typical historical changes: '+last.beyond.join(', ')+'. Treat this wOBA as an extrapolation.');
     if(last.thin.length)warnings.push('Limited history to check the range for '+last.thin.join(', ')+'.');
     if(last.unsupported)warnings.push('Withheld '+last.unsupported+' linked '+(last.unsupported===1?'adjustment':'adjustments')+' because the edits were outside comparable history.');
@@ -207,7 +208,7 @@ function drawResults(){
 
 async function loadHitters(){
   try{
-    const response=await fetch('./hitter_what_if_app_data.json');
+    const response=await fetch('./hitter_what_if_app_data.json',{cache:'no-cache'});
     if(!response.ok)throw Error('Hitter data could not be loaded. Try refreshing the page.');
     const pack=await response.json();
     if(pack.demo)throw Error('The hitter data is unavailable.');

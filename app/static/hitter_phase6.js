@@ -6,7 +6,7 @@
   let cohort=null,cohortFailure=null,latestKey=null,loadedKey=null;
   const cohortPromise=fetch('/projection-lab/cohort.json',{headers:{Accept:'application/json'}}).then(async res=>{
     if(!res.ok)throw Error('Projection Installation Unavailable');const data=await res.json();
-    if(data.projection_year!==2027||data.cohort_size!==462||data.editable_fields!==26||!Array.isArray(data.mlbam_ids))throw Error('Projection Source/Version Mismatch');
+    if(data.projection_year!==2027||data.cohort_size!==463||data.editable_fields!==26||!Array.isArray(data.mlbam_ids))throw Error('Projection Source/Version Mismatch');
     cohort=new Set(data.mlbam_ids.map(String));
   }).catch(e=>{cohortFailure=e.message;});
   window.addEventListener('hitter:profile-ready',async event=>{

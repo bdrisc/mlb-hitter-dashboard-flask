@@ -34,7 +34,7 @@ def run():
         checks['no_test_code_exposure']=c.get('/projection-lab/tests/engine.test.cjs').status_code==404
         checks['no_manifest_exposure']=c.get('/projection-lab/integration_manifest.json').status_code==404
         checks['no_unknown_data_exposure']=c.get('/projection-lab/does-not-exist').status_code==404
-        checks['expected_cohort_size']=len(cohort['mlbam_ids'])==462
+        checks['expected_cohort_size']=len(cohort['mlbam_ids'])==463
         checks['expected_metric_count']=cohort['editable_fields']==26
         checks['year_fixed_2027']=cohort['projection_year']==2027
         checks['source_commit_pinned']=cohort['source_revision']==COMMIT
@@ -42,7 +42,7 @@ def run():
     if failed:raise RuntimeError('PHASE6_DASHBOARD_INTEGRATION_FAIL: '+', '.join(failed))
     return {'status':'PHASE6_DASHBOARD_INTEGRATION_PASS','route_and_contract_checks':len(checks),
             'failed':0,'source_revision':COMMIT,'upstream_files_verified':len(hashes),
-            'frozen_hitter_count':462,'editable_metrics':26,'projection_year':2027,
+            'frozen_hitter_count':463,'editable_metrics':26,'projection_year':2027,
             'filter_scope':'2027 frozen projection is independent of observed 2025/2026 filters'}
 
 
