@@ -8,12 +8,14 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import Config
 from app.extensions import db, migrate
+from app.hub_framing import allow_hub_frame
 
 
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(Config)
     app.config["PUBLIC_HITTER_SNAPSHOT_DIR"] = os.getenv("PUBLIC_HITTER_SNAPSHOT_DIR", "")
+    app.config["HUB_PUBLIC_FRAME_ORIGIN"] = os.getenv("HUB_PUBLIC_FRAME_ORIGIN", "")
     if test_config:
         app.config.update(test_config)
     public_dir = app.config.get("PUBLIC_HITTER_SNAPSHOT_DIR")
@@ -54,6 +56,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         else:
             response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        allow_hub_frame(app, request, response)
         return response
 
     @app.errorhandler(404)
