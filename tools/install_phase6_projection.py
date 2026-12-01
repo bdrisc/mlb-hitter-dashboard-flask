@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 REPO = 'https://github.com/bdrisc/mlb-woba-projection.git'
-COMMIT = 'c2a95a019c075d5ad0d34ce26f99c9918e7f4ecf'
+COMMIT = 'a28f34c3bb318cbba7743cb6de0cf6ac9ef47c2d'
 # Git blob hashes are content-addressed, so even a non-git --source directory
 # can be independently verified against the exact pinned upstream bytes.
 UPSTREAM = {
@@ -23,7 +23,7 @@ UPSTREAM = {
     'engine.js': ('c5c99f1b63023dbb8ad8bbbddeaf38af6bf66004', 11242),
     'engine.py': ('4a947b21cf6417d2a062629c12168474a277e7bc', 16475),
     'hitter_what_if_app_data.json': ('e790df2598e24054529252420ee20c2551b1b93f', 6681919),
-    'index.html': ('b89d5db79d4d8a257c4d88085a73b471403889ca', 3621),
+    'index.html': ('7c21e8d9e245621110510c73ea592c1a0b62972b', 3457),
     'plate.svg': ('291db2a276dbe85e9c2659a7aa4c7a60cf0f84cf', 198),
     'player-bios.json': ('35d90056e3dcfda6f880208771222b81bef8ad5d', 127368),
     'style.css': ('f0ad3781e8aac17dcd12c38a5bb4df202aa0ecf3', 6173),
