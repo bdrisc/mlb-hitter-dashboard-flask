@@ -1,0 +1,17 @@
+{
+  "status": "F_FROZEN_EXPERIMENTAL",
+  "selected_arm": "DE50",
+  "selected_stage": "full_own",
+  "selection": "Balanced skill and wOBA criterion; 50/50 D2/E skill vectors before outcome mapping, own earlier-only calibration; not optimized weights. Selection after historical screening; E lowest pooled wOBA MAE. C remains control; A preserved. No production promotion.",
+  "training_cutoff": 2026,
+  "forecast_year": 2027,
+  "rows": 463,
+  "sha256": "960705b63f74176bd03ed55942c26a329d341492ec740b8a61055ac1c8ead513",
+  "limitations": [
+    "Repeated development folds, no independent test",
+    "Archived A strict replay mismatch remains",
+    "All data limited to eligible 100+ PA seasons",
+    "Same outcome model families and penalty schedule; rate calibration retains original mix of forecast and conditional residuals",
+    "No revised uncertainty intervals or deployed scenario engine; forecast export only"
+  ]
+}

@@ -1,4 +1,4 @@
-"""Install the unchanged, pinned 2027 wOBA browser/Python scenario engine.
+"""Install the unchanged, pinned Challenger F 2027 forecast and response engine.
 
 The 6.4-MB frozen export is downloaded from the original repository on the
 USER'S computer, not regenerated here. No model fitting or baseline rewriting.
@@ -14,21 +14,23 @@ import tempfile
 from pathlib import Path
 
 REPO = 'https://github.com/bdrisc/mlb-woba-projection.git'
-COMMIT = '9fa2cf11ce1c1b1e9e9855e86b41dc840e30bfa6'
+COMMIT = 'c2a95a019c075d5ad0d34ce26f99c9918e7f4ecf'
 # Git blob hashes are content-addressed, so even a non-git --source directory
 # can be independently verified against the exact pinned upstream bytes.
 UPSTREAM = {
-    'README.md': ('7d8f178318ab0dd26db748da1609d0e3b5aa4db8', 3297),
-    'app.js': ('d5eb570c16bc241b79464c6ff7598fed4657e073', 10371),
+    'README.md': ('520ed3aa634814c5af4ab5a43abcb7f3cec1447b', 4507),
+    'app.js': ('ab158ca73d7355c3252d75d9d5d41a6279f3113b', 10574),
     'engine.js': ('c5c99f1b63023dbb8ad8bbbddeaf38af6bf66004', 11242),
     'engine.py': ('4a947b21cf6417d2a062629c12168474a277e7bc', 16475),
-    'hitter_what_if_app_data.json': ('f2f4fb6f6f4c5437d65e83f989a790a894f10340', 6438846),
-    'index.html': ('e71492b27f7241af246d6fe81fdbf1268c43fafb', 3447),
+    'hitter_what_if_app_data.json': ('e790df2598e24054529252420ee20c2551b1b93f', 6681919),
+    'index.html': ('b89d5db79d4d8a257c4d88085a73b471403889ca', 3621),
     'plate.svg': ('291db2a276dbe85e9c2659a7aa4c7a60cf0f84cf', 198),
     'player-bios.json': ('35d90056e3dcfda6f880208771222b81bef8ad5d', 127368),
     'style.css': ('f0ad3781e8aac17dcd12c38a5bb4df202aa0ecf3', 6173),
-    'tests/engine.test.cjs': ('b057cbc627e02a8f4b78c697c536b07b9793340e', 3606),
-    'tests/test_python_engine.py': ('e17338db636c273fda4d1577ac26195bc8e52c77', 3428),
+    'tests/engine.test.cjs': ('e3f4de9f9782d4cfada723db25cf19f003f70e4f', 4272),
+    'tests/test_python_engine.py': ('caa85215d9269d85b4b966cae3beeac5dc294dac', 4932),
+    'frozen_F_2027.csv': ('1ff9cdfff2bedd1fbfbecaebf21222588f1beafd', 125662),
+    'frozen_manifest.json': ('7cb97934dd106b25c56222e683ac05aa09b8da6e', 922),
 }
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'app' / 'projection_lab'
@@ -55,7 +57,7 @@ def verify_upstream(source: Path) -> dict:
 def create_cohort(source: Path) -> dict:
     raw = json.loads((source / 'hitter_what_if_app_data.json').read_text(encoding='utf-8'))
     rows, metrics = raw.get('rows'), raw.get('metrics')
-    if not isinstance(rows, list) or not isinstance(metrics, list) or len(rows) != 462 or len(metrics) != 26:
+    if not isinstance(rows, list) or not isinstance(metrics, list) or len(rows) != 463 or len(metrics) != 26:
         raise ValueError('Frozen model cohort/26-input contract changed.')
     ids = []
     for record in rows:
@@ -65,9 +67,9 @@ def create_cohort(source: Path) -> dict:
         if not isinstance(record.get('Name'), str) or not isinstance(record.get('anchor'), (int, float)):
             raise ValueError('Incomplete frozen 2027 baseline in projection model.')
         ids.append(value)
-    if len(set(ids)) != 462:
+    if len(set(ids)) != 463:
         raise ValueError('Duplicate MLBAM IDs in frozen projection cohort.')
-    return {'schema': 1, 'projection_year': 2027, 'cohort_size': 462,
+    return {'schema': 1, 'projection_year': 2027, 'cohort_size': 463,
             'editable_fields': 26, 'source_revision': COMMIT, 'mlbam_ids': sorted(ids)}
 
 
@@ -105,7 +107,7 @@ def install(source: Path | None = None, *, replace: bool = False) -> dict:
         index = TARGET / 'cohort.json'
         if not index.is_file() or json.loads(index.read_text(encoding='utf-8')) != cohort:
             raise ValueError('Existing projection installation has an invalid cohort index. Run --replace to repair.')
-        return {'status': 'PHASE6_PINNED_PROJECTION_ALREADY_INSTALLED', 'hitter_count': 462,
+        return {'status': 'PHASE6_PINNED_PROJECTION_ALREADY_INSTALLED', 'hitter_count': 463,
                 'editable_fields': 26, 'revision': COMMIT, 'files_verified': len(hashes)}
 
     with tempfile.TemporaryDirectory(prefix='phase6-source-') as tmp:
@@ -143,7 +145,7 @@ def install(source: Path | None = None, *, replace: bool = False) -> dict:
         finally:
             if staging.exists():
                 shutil.rmtree(staging)
-    return {'status': 'PHASE6_PINNED_PROJECTION_INSTALLED', 'hitter_count': 462,
+    return {'status': 'PHASE6_PINNED_PROJECTION_INSTALLED', 'hitter_count': 463,
             'editable_fields': 26, 'revision': COMMIT, 'files_verified': len(hashes),
             'model_files_unmodified': True}
 

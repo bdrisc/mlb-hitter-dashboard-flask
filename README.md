@@ -20,7 +20,7 @@ A Flask-based analytical platform that connects pitch-level results and video sc
 - **Decision quality:** Decision+ and Respected+ use frozen season-level research outputs with explicit eligibility and scope limitations.
 - **Video Review:** chronological pitch-level video queues synchronized with report filters, outcome filters, opposing pitcher context, exit velocity, launch angle and bat speed. The public version links to official MLB Film Room pages; inline playback, automatic advance and theater mode are available in the full local version only.
 - **Batted Ball Explorer:** modeled contact value conditional on exit velocity, launch angle and spray angle, with hypothetical contact scenarios. The embedded profile uses 20–40° elevated-contact summaries. The model sample is not the same population as official season contact statistics.
-- **2027 Projection Lab:** frozen wOBA projections and manual or historically linked hypothetical changes. Scenarios are not causal estimates.
+- **2027 Projection Lab:** frozen Challenger F 2027 wOBA projections (463 eligible hitters, training through 2026) and manual or historically linked hypothetical changes. Scenario deltas retain the separate historical response engine and are not causal estimates.
 
 ## Data scope and architecture
 

@@ -55,6 +55,7 @@ test('reconcile a range of feasible locked shape and spray shares',()=>{
   const next=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/2**32;};
   for(const p of pack.rows){
     const base=available(pack,p,'L'), allKeys=['groundball','cache_ld_pp','cache_fb_pp','cache_pu_pp','pull_pp','center_pp','oppo_pp','pull_air_pp'];
+    if(!allKeys.every(k=>Number.isFinite(base[k].value))){assert.equal(p.MLBAM_ID,670541);continue;}
     for(let i=0;i<7;i++){
       const shape=allKeys.slice(0,4).map(()=>next()+0.05), spray=allKeys.slice(4,7).map(()=>next()+0.05);
       const totals=[shape.reduce((a,b)=>a+b),spray.reduce((a,b)=>a+b)];
@@ -66,4 +67,11 @@ test('reconcile a range of feasible locked shape and spray shares',()=>{
     }
   }
   assert.equal(n,3234);
+});
+
+test('Challenger F cohort and newly eligible partial profile',()=>{
+  assert.equal(pack.rows.length,463);assert.equal(pack.forecast_metadata.version,'challenger-f-de50-full-own');
+  const p=player('Yordan Alvarez');assert.equal(p.MLBAM_ID,670541);assert.equal(available(pack,p,'L').avg_ev_mph.value,null);
+  for(const mode of ['manual','linked']){assert.equal(simulate(pack,p,'L',{},mode).woba,p.anchor);assert.ok(Number.isFinite(simulate(pack,p,'L',{barrel:1},mode).woba));}
+  assert.throws(()=>simulate(pack,p,'L',{avg_ev_mph:1},'manual'),/Invalid change/);
 });

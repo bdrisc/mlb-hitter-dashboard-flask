@@ -34,6 +34,27 @@ class PythonEngineTests(unittest.TestCase):
                 self.assertEqual(result["effect"], 0)
                 self.assertEqual(result["woba"], p["anchor"])
 
+    def test_challenger_f_export(self):
+        import csv, hashlib
+        csvpath = ROOT / 'frozen_F_2027.csv'
+        manifest = json.loads((ROOT / 'frozen_manifest.json').read_text(encoding='utf8'))
+        self.assertEqual(hashlib.sha256(csvpath.read_bytes()).hexdigest(), manifest['sha256'])
+        with csvpath.open(encoding='utf-8-sig', newline='') as handle:
+            source = {int(row['MLBAM_ID']): row for row in csv.DictReader(handle)}
+        self.assertEqual(len(source), 463)
+        self.assertEqual(set(source), set(self.players))
+        for pid, p in self.players.items():
+            self.assertEqual(p['anchor'], float(source[pid]['forecast_wOBA']))
+            for skill in ('chase','zone_swing','zone_contact','outside_contact','barrel','groundball','hard_hit'):
+                self.assertEqual(p['scenario_base'][skill], float(source[pid]['forecast_'+skill]))
+        p = self.players[670541]
+        self.assertEqual(p['profile_coverage'], 'seven_core_skills_only')
+        self.assertIsNone(p['avg_ev_mph'])
+        for mode in ('manual','linked'):
+            self.assertTrue(math.isfinite(simulate(self.pack,p,{'barrel':1},side='L',mode=mode)['woba']))
+            with self.assertRaises(ValueError):
+                simulate(self.pack,p,{'avg_ev_mph':1},side='L',mode=mode)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is needed for browser parity")
     def test_scenarios_match_browser(self):
         selected = {"Juan Soto", "Aaron Judge", "Steven Kwan", "Paul Goldschmidt"}
@@ -45,6 +66,7 @@ class PythonEngineTests(unittest.TestCase):
             for edits in ({}, {"avg_ev_mph": 3}, {"avg_ev_mph": 5}, {"chase": -2, "hard_hit": 2},
                           {"groundball": 8, "pull_air_pp": 3}, {"groundball": 95}, {"barrel": 45, "hard_hit": -20})
         ]
+        cases.extend(dict(id=670541, edits=edits, side=side, mode=mode) for side in ('L','R') for mode in ('manual','linked') for edits in ({}, {'barrel':1}, {'groundball':2}, {'avg_ev_mph':1}))
         expected = json.loads(subprocess.run(
             ["node", "-e", BROWSER_CASES], input=json.dumps(cases), encoding="utf-8",
             cwd=ROOT, check=True, capture_output=True,

@@ -40,10 +40,10 @@ def test_git_object_integrity_and_cohort_are_strict(tmp_path,monkeypatch):
     with pytest.raises(ValueError,match='upstream file changed'):
         verify_upstream(tmp_path)
     synthetic={'metrics':[{'key':str(i)} for i in range(26)],
-               'rows':[{'MLBAM_ID':100000+i,'Name':'Hitter '+str(i),'anchor':.3} for i in range(462)]}
+               'rows':[{'MLBAM_ID':100000+i,'Name':'Hitter '+str(i),'anchor':.3} for i in range(463)]}
     (tmp_path/'hitter_what_if_app_data.json').write_text(json.dumps(synthetic),encoding='utf-8')
     cohort=create_cohort(tmp_path)
-    assert cohort['cohort_size']==462 and cohort['source_revision']==COMMIT
+    assert cohort['cohort_size']==463 and cohort['source_revision']==COMMIT
     synthetic['rows'][5]['MLBAM_ID']=synthetic['rows'][0]['MLBAM_ID']
     (tmp_path/'hitter_what_if_app_data.json').write_text(json.dumps(synthetic),encoding='utf-8')
     with pytest.raises(ValueError,match='Duplicate MLBAM'):
@@ -88,7 +88,7 @@ def test_dashboard_and_standalone_routing():
             assert view.headers['X-Frame-Options']=='DENY'
             cohort=client.get('/projection-lab/cohort.json')
             assert cohort.status_code==200
-            assert cohort.json['cohort_size']==462
+            assert cohort.json['cohort_size']==463
             assert cohort.json['editable_fields']==26
         else:
             assert client.get('/projection-lab/').status_code==503
@@ -97,7 +97,7 @@ def test_dashboard_and_standalone_routing():
 
 def test_browser_bridge_explicit_unsupported_cohort_and_2027_scope():
     js=(Path(__file__).resolve().parents[1] / 'app' / 'static' / 'projection_lab_bridge.js').read_text(encoding='utf-8')
-    assert 'not among the 462 hitters' in js
+    assert 'not among the 463 hitters' in js
     assert "search.dispatchEvent(new Event('input'" in js
     assert "select.dispatchEvent(new Event('change'" in js
     assert '2027 baseline and scenarios' in js

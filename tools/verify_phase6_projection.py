@@ -32,7 +32,7 @@ def verify(*, output: Path | None = None) -> dict:
             raise ValueError('Original JavaScript engine tests failed:\n' + (js.stdout + '\n' + js.stderr)[-5000:])
         node_checks = 'passed'
     report = {'status': 'PHASE6_FROZEN_PROJECTION_PARITY_PASS', 'source_revision': COMMIT,
-              'frozen_hitter_count': 462, 'editable_metrics': 26, 'projection_year': 2027,
+              'frozen_hitter_count': 463, 'editable_metrics': 26, 'projection_year': 2027,
               'source_files_verified': len(hashes), 'upstream_python_tests': 'passed',
               'upstream_node_tests': node_checks,
               'model_pack_sha256': hashes['hitter_what_if_app_data.json'],

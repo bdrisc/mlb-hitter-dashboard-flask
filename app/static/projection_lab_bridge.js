@@ -42,7 +42,7 @@
       search.value = requested;
       search.dispatchEvent(new Event('input', {bubbles:true}));
       status.classList.add('warning');
-      status.textContent = `MLB ${requested} is not among the 462 hitters in this frozen 2027 projection. No projection has been assigned. Clear the roster search to choose an eligible hitter.`;
+      status.textContent = `MLB ${requested} is not among the 463 hitters in this frozen 2027 projection. No projection has been assigned. Clear the roster search to choose an eligible hitter.`;
     }
   };
   const observer = new MutationObserver(() => {connect();if (applied) observer.disconnect();});
