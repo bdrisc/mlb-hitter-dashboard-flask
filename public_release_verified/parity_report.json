@@ -1,17 +1,17 @@
 {
   "status": "PUBLIC_HITTER_PARITY_PASS",
   "season": 2026,
-  "hitters": 50,
-  "requests_compared": 3000,
+  "hitters": 100,
+  "requests_compared": 6000,
   "filters_per_hitter": 14,
   "failures": [],
   "heatmap_reference_cells": 26,
-  "decision_reference_hitters": 50,
+  "decision_reference_hitters": 100,
   "scoring_support_rows": 2,
-  "support_sha256": "84643ba6cada46b443058a11ad8bdc09f556b4d7c894c1c10ec60d828f03bd33",
+  "support_sha256": "45570805372020bed90a1730e9c0ece323bec4baa84aaff714967abeecf83ba1",
   "read_only_database": "PASS",
   "source_database_sha256": "8ba38ce60db00cfd86f081cd866ec77a3cd7ee1cd40b43b43b0bb0e4ebfd9719",
   "original_database_unchanged": true,
-  "snapshot_manifest_sha256": "9b4d37a21f83afe0bf80dbfa21378595e0d6172c8d11b94539741e586f46138c",
-  "scope": "All 50 default profiles and sampled combined filters; no deployment or independent model refit."
+  "snapshot_manifest_sha256": "dfbc38fed1bab72ab64e98ccbf74dc993f6776a7f415f9288e0c3bcbd3f6fc8c",
+  "scope": "All 100 default profiles and sampled combined filters; no deployment or independent model refit."
 }

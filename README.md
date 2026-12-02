@@ -6,7 +6,7 @@ A Flask-based analytical platform that connects pitch-level results and video sc
 
 **[Open the live Hitter Dashboard](https://mlb-hitter-dashboard-flask.onrender.com/hitter-dashboard)** · **[Batted Ball Explorer](https://mlb-hitter-dashboard-flask.onrender.com/contact-explorer/)** · **[2027 Projection Lab](https://mlb-hitter-dashboard-flask.onrender.com/projection-lab/)**
 
-> Hosted on Render's free tier; the first request after inactivity may take longer. Release `public-2026-video-v1` (deployment commit `5fd0921`) is live. All 900 hosted statistical and video API comparisons passed; the public interface was manually reviewed. Third-party data redistribution clearance has not been verified.
+> Hosted on Render's free tier; the first request after inactivity may take longer. This repository includes the verified expanded 2026 top-100 hitter snapshot. Hosted verification of the expanded release is separate from local validation. Third-party data redistribution clearance has not been verified.
 
 ## Dashboard preview
 
@@ -24,9 +24,9 @@ A Flask-based analytical platform that connects pitch-level results and video sc
 
 ## Data scope and architecture
 
-The public Hitter Report contains 50 hitters ranked by published 2026 plate appearances (MLBAM ID breaks ties), preserving all 133,222 selected pitch records. The full local version contains 1,429,320 pitches and 1,335 hitter-season profiles across 2025–2026. The separate research tools retain their original frozen cohorts and are not limited to those 50 hitters.
+The public Hitter Report contains 100 hitters ranked by published 2026 plate appearances (MLBAM ID breaks ties), preserving all 251,705 selected pitch records. The full local version contains 1,429,320 pitches and 1,335 hitter-season profiles across 2025–2026. The separate research tools retain their original frozen cohorts and are not limited to those 100 hitters.
 
-Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. The public service uses a sealed read-only SQLite snapshot; no hosted database or startup data refresh is required. Full-league heatmap and decision references are preserved independently of the cohort. Two verified scoring-credit support rows preserve official batting attribution. A separate read-only video index contains 132,470 official page links across the 50 public hitters (99.44% of physical pitches); the private 2026 index contains 714,335 links (99.66%). No video files or private resolver are included in the production image.
+Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. The public service uses a sealed read-only SQLite snapshot; no hosted database or startup data refresh is required. Full-league heatmap and decision references are preserved independently of the cohort. Two verified scoring-credit support rows preserve official batting attribution. A separate read-only video index contains 250,452 official page links across the 100 public hitters (99.50% of physical pitches); the private 2026 index contains 714,335 links (99.66%). No video files or private resolver are included in the production image.
 
 ## Validation
 
@@ -37,14 +37,14 @@ Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. Th
 | Private video browser workflows (manual) | 7 passed |
 | Full local API checks (before presentation-only EV card removal and public packaging) | 44,942 passed |
 | Selected responsive browser workflows (before public packaging) | 27 passed |
-| Full-local vs public-sample endpoint response pairs | 3,000 matched |
-| Local production-container statistical / video HTTP response pairs | 700 / 200 matched |
-| Frozen assets and public snapshot file hashes in image | 56 matched |
-| [Hosted statistical / video HTTP response pairs](docs/LIVE_VIDEO_AUDIT.json) | 700 / 200 matched |
+| Expanded full-local vs public-snapshot endpoint response pairs | 6,000 matched |
+| Expanded production-container smoke test | 140 requests; all 100 video coverage checks and sampled concurrent requests passed |
+| Expanded snapshot and video index hashes in image | Matched |
+| [Prior 50-hitter release hosted statistical / video HTTP response pairs](docs/LIVE_VIDEO_AUDIT.json) | 700 / 200 matched |
 | [Prior release hosted responsive browser workflows](docs/LIVE_BROWSER_AUDIT.json) | 27 passed (pre-video) |
 | Independent public video index audit | Exact private intersection; zero out-of-scope links |
 
-The video-enabled production container passed a 512 MiB memory cap in a sequential test, with a 158.8 MiB peak. The live video release also passed manual visual inspection. This is not a hosted-load or exhaustive filter-combination certification, individual clip availability or a model refit.
+The expanded production container passed a 512 MiB memory cap, with a 202.2 MiB observed peak and no OOM. Earlier hosted evidence applies to the previous 50-hitter release. This is not a hosted-load or exhaustive filter-combination certification, individual clip availability or a model refit.
 
 ## Run the sealed release locally
 

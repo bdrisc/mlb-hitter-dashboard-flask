@@ -27,7 +27,8 @@ def verified_manifest(directory):
     if manifest.get('status') != 'PUBLIC_HITTER_SNAPSHOT_PREPARED' or manifest.get('season') != 2026 or not manifest.get('exact_selected_row_parity'):
         raise ValueError('Not a prepared 2026 snapshot')
     ids = [p['mlbam_id'] for p in manifest['cohort']]
-    if len(ids) != 50 or len(set(ids)) != 50 or manifest['tables']['hitter_seasons'] != 50:
+    size = len(ids)
+    if size not in (50, 100) or len(set(ids)) != size or manifest['tables']['hitter_seasons'] != size:
         raise ValueError('Unexpected public cohort')
     for name in ('hitter_demo.sqlite3', 'league_zone_reference_2026.json'):
         file = folder / name
@@ -64,9 +65,11 @@ def load_snapshot(directory):
 
 
 def require_parity_seal(folder):
+    folder, manifest = verified_manifest(folder)
+    size = len(manifest['cohort'])
     report = json.loads((folder / 'parity_report.json').read_text(encoding='utf-8'))
     if (report.get('status') != 'PUBLIC_HITTER_PARITY_PASS' or report.get('failures') or
-            report.get('hitters') != 50 or report.get('requests_compared', 0) < 3000 or
+            report.get('hitters') != size or report.get('requests_compared', 0) != size * 60 or
             report.get('snapshot_manifest_sha256') != sha256(folder / 'manifest.json') or
             report.get('support_sha256') != sha256(folder / 'public_reference_support.json')):
         raise ValueError('Public snapshot parity seal missing or mismatched')

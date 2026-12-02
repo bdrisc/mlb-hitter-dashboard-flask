@@ -1,4 +1,4 @@
-"""Create a separate, verified 2026 top-50 demo snapshot. No cloud or source writes."""
+"""Create a separate, verified 2026 top-50 or top-100 demo snapshot. No cloud or source writes."""
 from __future__ import annotations
 
 import argparse
@@ -150,7 +150,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--database',type=Path,default=Path('instance/hitter_dashboard.sqlite3'))
     p.add_argument('--output-dir',type=Path,required=True)
+    p.add_argument('--limit',type=int,choices=(50,100),default=LIMIT)
     a=p.parse_args()
-    print(json.dumps(build(a.database,a.output_dir),indent=2))
+    print(json.dumps(build(a.database,a.output_dir,limit=a.limit),indent=2))
 
 if __name__=='__main__':main()
