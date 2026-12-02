@@ -1,4 +1,4 @@
-"""Freeze supplemental full-league references and compare all 50 hitters via Flask.
+"""Freeze supplemental full-league references and compare every selected hitter via Flask.
 Both inputs are opened read-only. The new directory exists only on a passing audit.
 """
 from __future__ import annotations
@@ -93,7 +93,7 @@ def audit(source_path,candidate_path,output_path,report_path):
         report['filters_per_hitter']=len(scenarios)
         a,b=local.test_client(),demo.test_client()
         directory=b.get('/api/v1/hitters?season=2026&limit=1000').get_json()
-        if directory['count']!=50 or {x['mlbam_id'] for x in directory['hitters']}!=set(ids):raise ValueError('Public directory mismatch')
+        if directory['count']!=len(ids) or {x['mlbam_id'] for x in directory['hitters']}!=set(ids):raise ValueError('Public directory mismatch')
         if b.get('/api/v1/seasons').get_json()!= {'seasons':[2026]}:raise ValueError('Public season directory mismatch')
         if b.get('/api/v1/hitters?season=2025').get_json()['count']!=0:raise ValueError('Unexpected public 2025 registry')
         def endpoint(pid,route,params):
@@ -119,7 +119,7 @@ def audit(source_path,candidate_path,output_path,report_path):
         verified_manifest(stage)
         if report['failures'] or report['requests_compared']!=len(ids)*(4+4*len(scenarios)):
             raise ValueError('Endpoint parity failed')
-        report.update({'status':'PUBLIC_HITTER_PARITY_PASS','source_database_sha256':before,'original_database_unchanged':True,'snapshot_manifest_sha256':sha256(stage/'manifest.json'),'scope':'All 50 default profiles and sampled combined filters; no deployment or independent model refit.'})
+        report.update({'status':'PUBLIC_HITTER_PARITY_PASS','source_database_sha256':before,'original_database_unchanged':True,'snapshot_manifest_sha256':sha256(stage/'manifest.json'),'scope':f'All {len(ids)} default profiles and sampled combined filters; no deployment or independent model refit.'})
         write_json(stage/'parity_report.json',report)
         with demo.app_context():
             db.session.remove();db.engine.dispose()

@@ -24,7 +24,7 @@ from app.services.public_snapshot import read_only_url, verified_manifest, requi
 def build_index(engine, paths, destination: Path, scope: str, expected_cohort=None, snapshot_hash=None) -> dict:
     if scope not in {'local', 'public'}:
         raise ValueError('Invalid scope')
-    if scope == 'public' and (expected_cohort is None or len(expected_cohort) != 50 or not snapshot_hash):
+    if scope == 'public' and (expected_cohort is None or len(expected_cohort) not in (50, 100) or not snapshot_hash):
         raise ValueError('Public scope requires verified cohort and snapshot hash')
     destination.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(dir=destination.parent, suffix=".tmp")
@@ -43,7 +43,7 @@ def build_index(engine, paths, destination: Path, scope: str, expected_cohort=No
             if scope == "public":
                 seasons = set(source.execute(select(Game.season).distinct()).scalars())
                 if seasons != {2026} or set(totals) != set(expected_cohort):
-                    raise ValueError("Public scope differs from verified 50-hitter cohort")
+                    raise ValueError("Public scope differs from verified hitter cohort")
             target.executescript(SCHEMA)
             target.executemany(
                 "INSERT INTO metadata VALUES (?, ?)", [("scope", scope), ("version", "1"), ("dashboard", "hitter"), ("season", "2026"), ("snapshot_sha256", snapshot_hash or "")]

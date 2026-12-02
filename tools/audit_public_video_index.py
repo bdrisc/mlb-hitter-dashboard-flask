@@ -45,7 +45,7 @@ def audit(snapshot_dir, candidate, local):
             "SELECT p.pitch_id,p.game_pk,p.pitcher_id,p.batter_id FROM pitches p JOIN games g ON g.game_pk=p.game_pk WHERE g.season=2026")}
         from collections import Counter
         check(Counter(v[2] for v in pitches.values()) == cohort, "Snapshot physical cohort differs from manifest")
-        check(len(pitches) == sum(cohort.values()) == 133222, "Unexpected snapshot physical pitch count")
+        check(len(pitches) == sum(cohort.values()), "Unexpected snapshot physical pitch count")
         actual = {r[0]:r[1:] for r in public.execute("SELECT pitch_id,game_pk,pitcher_id,batter_id,play_id FROM links")}
         expected = {}
         for pid, game, pitcher, batter, play in full.execute(
