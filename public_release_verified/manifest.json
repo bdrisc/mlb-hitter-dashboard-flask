@@ -364,14 +364,364 @@
       "name": "Steven Kwan",
       "pa": 637,
       "pitch_rows": 2625
+    },
+    {
+      "rank": 51,
+      "mlbam_id": 664023,
+      "name": "Ian Happ",
+      "pa": 636,
+      "pitch_rows": 2745
+    },
+    {
+      "rank": 52,
+      "mlbam_id": 672960,
+      "name": "Kazuma Okamoto",
+      "pa": 636,
+      "pitch_rows": 2679
+    },
+    {
+      "rank": 53,
+      "mlbam_id": 682829,
+      "name": "Elly De La Cruz",
+      "pa": 636,
+      "pitch_rows": 2638
+    },
+    {
+      "rank": 54,
+      "mlbam_id": 572233,
+      "name": "Christian Walker",
+      "pa": 635,
+      "pitch_rows": 2482
+    },
+    {
+      "rank": 55,
+      "mlbam_id": 545361,
+      "name": "Mike Trout",
+      "pa": 634,
+      "pitch_rows": 2765
+    },
+    {
+      "rank": 56,
+      "mlbam_id": 673548,
+      "name": "Seiya Suzuki",
+      "pa": 634,
+      "pitch_rows": 2748
+    },
+    {
+      "rank": 57,
+      "mlbam_id": 646240,
+      "name": "Rafael Devers",
+      "pa": 633,
+      "pitch_rows": 2614
+    },
+    {
+      "rank": 58,
+      "mlbam_id": 677951,
+      "name": "Bobby Witt Jr.",
+      "pa": 632,
+      "pitch_rows": 2374
+    },
+    {
+      "rank": 59,
+      "mlbam_id": 605137,
+      "name": "Josh Bell",
+      "pa": 631,
+      "pitch_rows": 2524
+    },
+    {
+      "rank": 60,
+      "mlbam_id": 681198,
+      "name": "TJ Rumfield",
+      "pa": 631,
+      "pitch_rows": 2397
+    },
+    {
+      "rank": 61,
+      "mlbam_id": 686797,
+      "name": "Brooks Lee",
+      "pa": 631,
+      "pitch_rows": 2386
+    },
+    {
+      "rank": 62,
+      "mlbam_id": 663586,
+      "name": "Austin Riley",
+      "pa": 630,
+      "pitch_rows": 2544
+    },
+    {
+      "rank": 63,
+      "mlbam_id": 664761,
+      "name": "Alec Bohm",
+      "pa": 629,
+      "pitch_rows": 2316
+    },
+    {
+      "rank": 64,
+      "mlbam_id": 521692,
+      "name": "Salvador Perez",
+      "pa": 627,
+      "pitch_rows": 2349
+    },
+    {
+      "rank": 65,
+      "mlbam_id": 663656,
+      "name": "Kyle Tucker",
+      "pa": 627,
+      "pitch_rows": 2465
+    },
+    {
+      "rank": 66,
+      "mlbam_id": 606466,
+      "name": "Ketel Marte",
+      "pa": 624,
+      "pitch_rows": 2282
+    },
+    {
+      "rank": 67,
+      "mlbam_id": 695578,
+      "name": "James Wood",
+      "pa": 623,
+      "pitch_rows": 2642
+    },
+    {
+      "rank": 68,
+      "mlbam_id": 671739,
+      "name": "Michael Harris II",
+      "pa": 621,
+      "pitch_rows": 2202
+    },
+    {
+      "rank": 69,
+      "mlbam_id": 676391,
+      "name": "Ernie Clement",
+      "pa": 621,
+      "pitch_rows": 1916
+    },
+    {
+      "rank": 70,
+      "mlbam_id": 669394,
+      "name": "Jake Burger",
+      "pa": 620,
+      "pitch_rows": 2338
+    },
+    {
+      "rank": 71,
+      "mlbam_id": 807712,
+      "name": "Luke Keaschall",
+      "pa": 620,
+      "pitch_rows": 2318
+    },
+    {
+      "rank": 72,
+      "mlbam_id": 643289,
+      "name": "Mauricio Dub\u00f3n",
+      "pa": 619,
+      "pitch_rows": 2266
+    },
+    {
+      "rank": 73,
+      "mlbam_id": 802139,
+      "name": "JJ Wetherholt",
+      "pa": 619,
+      "pitch_rows": 2460
+    },
+    {
+      "rank": 74,
+      "mlbam_id": 660271,
+      "name": "Shohei Ohtani",
+      "pa": 618,
+      "pitch_rows": 2418
+    },
+    {
+      "rank": 75,
+      "mlbam_id": 805300,
+      "name": "Jakob Marsee",
+      "pa": 616,
+      "pitch_rows": 2384
+    },
+    {
+      "rank": 76,
+      "mlbam_id": 686948,
+      "name": "Drake Baldwin",
+      "pa": 615,
+      "pitch_rows": 2388
+    },
+    {
+      "rank": 77,
+      "mlbam_id": 679529,
+      "name": "Spencer Torkelson",
+      "pa": 612,
+      "pitch_rows": 2595
+    },
+    {
+      "rank": 78,
+      "mlbam_id": 802415,
+      "name": "Chandler Simpson",
+      "pa": 612,
+      "pitch_rows": 1951
+    },
+    {
+      "rank": 79,
+      "mlbam_id": 665489,
+      "name": "Vladimir Guerrero Jr.",
+      "pa": 609,
+      "pitch_rows": 2201
+    },
+    {
+      "rank": 80,
+      "mlbam_id": 680776,
+      "name": "Jarren Duran",
+      "pa": 608,
+      "pitch_rows": 2251
+    },
+    {
+      "rank": 81,
+      "mlbam_id": 681082,
+      "name": "Bryson Stott",
+      "pa": 608,
+      "pitch_rows": 2519
+    },
+    {
+      "rank": 82,
+      "mlbam_id": 693304,
+      "name": "Nick Gonzales",
+      "pa": 608,
+      "pitch_rows": 2219
+    },
+    {
+      "rank": 83,
+      "mlbam_id": 621493,
+      "name": "Taylor Ward",
+      "pa": 607,
+      "pitch_rows": 2529
+    },
+    {
+      "rank": 84,
+      "mlbam_id": 693307,
+      "name": "Dillon Dingler",
+      "pa": 607,
+      "pitch_rows": 2346
+    },
+    {
+      "rank": 85,
+      "mlbam_id": 593428,
+      "name": "Xander Bogaerts",
+      "pa": 606,
+      "pitch_rows": 2376
+    },
+    {
+      "rank": 86,
+      "mlbam_id": 695600,
+      "name": "Carter Jensen",
+      "pa": 603,
+      "pitch_rows": 2485
+    },
+    {
+      "rank": 87,
+      "mlbam_id": 571448,
+      "name": "Nolan Arenado",
+      "pa": 599,
+      "pitch_rows": 2389
+    },
+    {
+      "rank": 88,
+      "mlbam_id": 677649,
+      "name": "Ezequiel Duran",
+      "pa": 597,
+      "pitch_rows": 2343
+    },
+    {
+      "rank": 89,
+      "mlbam_id": 664983,
+      "name": "Jake McCarthy",
+      "pa": 596,
+      "pitch_rows": 1959
+    },
+    {
+      "rank": 90,
+      "mlbam_id": 669364,
+      "name": "Xavier Edwards",
+      "pa": 595,
+      "pitch_rows": 2321
+    },
+    {
+      "rank": 91,
+      "mlbam_id": 677587,
+      "name": "Brayan Rocchio",
+      "pa": 592,
+      "pitch_rows": 2255
+    },
+    {
+      "rank": 92,
+      "mlbam_id": 682985,
+      "name": "Riley Greene",
+      "pa": 592,
+      "pitch_rows": 2489
+    },
+    {
+      "rank": 93,
+      "mlbam_id": 702332,
+      "name": "Caleb Durbin",
+      "pa": 586,
+      "pitch_rows": 2159
+    },
+    {
+      "rank": 94,
+      "mlbam_id": 665019,
+      "name": "Kody Clemens",
+      "pa": 583,
+      "pitch_rows": 2250
+    },
+    {
+      "rank": 95,
+      "mlbam_id": 808982,
+      "name": "Jung Hoo Lee",
+      "pa": 579,
+      "pitch_rows": 2132
+    },
+    {
+      "rank": 96,
+      "mlbam_id": 641343,
+      "name": "Jake Bauers",
+      "pa": 578,
+      "pitch_rows": 2421
+    },
+    {
+      "rank": 97,
+      "mlbam_id": 678882,
+      "name": "Ceddanne Rafaela",
+      "pa": 576,
+      "pitch_rows": 2106
+    },
+    {
+      "rank": 98,
+      "mlbam_id": 681624,
+      "name": "Andy Pages",
+      "pa": 574,
+      "pitch_rows": 2334
+    },
+    {
+      "rank": 99,
+      "mlbam_id": 696100,
+      "name": "Hunter Goodman",
+      "pa": 574,
+      "pitch_rows": 2177
+    },
+    {
+      "rank": 100,
+      "mlbam_id": 514888,
+      "name": "Jose Altuve",
+      "pa": 573,
+      "pitch_rows": 2036
     }
   ],
   "tables": {
-    "players": 877,
-    "games": 2351,
-    "hitter_seasons": 50,
-    "fangraphs_season_snapshots": 50,
-    "pitches": 133222,
+    "players": 953,
+    "games": 2429,
+    "hitter_seasons": 100,
+    "fangraphs_season_snapshots": 100,
+    "pitches": 251705,
     "ingestion_runs": 0
   },
   "exact_selected_row_parity": true,
@@ -379,8 +729,8 @@
   "integrity_check": "PASS",
   "files": {
     "hitter_demo.sqlite3": {
-      "bytes": 44138496,
-      "sha256": "bd50b6422bf1cb4214b6db4dff5644bbaec26c8948f76a3857662d8f46680359"
+      "bytes": 83357696,
+      "sha256": "777db4fee9872765e63929c433a752a7215247ff36969fb9effab7615ca68a71"
     },
     "league_zone_reference_2026.json": {
       "bytes": 3570,
