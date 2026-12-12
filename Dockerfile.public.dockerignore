@@ -38,3 +38,7 @@
 !public_release_verified/parity_report.json
 # Only the independently audited 50-hitter official-link sidecar.
 !data/public_video_links.sqlite3
+
+# Aggregate full-league reference distributions; never raw league pitch data.
+!data/reference/hitter_performance_percentiles_2025.json
+!data/reference/hitter_performance_percentiles_2026.json

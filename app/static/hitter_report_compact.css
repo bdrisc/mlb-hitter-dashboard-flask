@@ -158,3 +158,5 @@
 #hitter-app .zone-selectors button[aria-pressed=true],#hitter-app .count-samples button[aria-pressed=true]{background:#d3ebed;border-color:#087983;color:#06515a;font-weight:700}
 #hitter-app .count-samples button span{display:block;border:0;background:transparent;color:inherit;padding:0}
 @media(max-width:480px){#hitter-app .zone-selectors{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+#hitter-app .stat .metric-percentile {font-size:.66rem;line-height:1.2;font-weight:600;color:var(--dark);margin-top:2px;font-variant-numeric:tabular-nums}
