@@ -51,6 +51,9 @@ def test_metric_source_and_sample_gates():
                                     'metrics': {'woba_fg_weights': [i/100 for i in range(40)]}}}}
     assert ranks(ref, 1, 'overall', stats)['woba_fg_weights']['peer_count'] == 40
     assert ranks(ref, 2, 'overall', stats) == {}
+    stats['traditional']['woba_fg_weights'] = {**measure, 'value': .301}
+    assert ranks(ref, 1, 'overall', stats) == {}
+    stats['traditional']['woba_fg_weights'] = measure
     stats['counts']['pitches'] = 1999
     assert ranks(ref, 1, 'overall', stats) == {}
 
@@ -70,3 +73,26 @@ def test_builder_scopes_match_filter_contract():
         expected = [r for r in rows if _selected(r, filters)]
         assert len(scopes[key]) == len(expected)
         assert len(scopes[key+'|family:Fastballs']) == sum(r['pitch_type']=='FF' for r in expected)
+
+
+
+def test_family_table_and_overview_use_distinct_whitelists():
+    from app.services.performance_percentiles import attach_percentiles
+    from unittest.mock import patch
+    measure = {'value': .3, 'status': 'ok', 'denominator': 100}
+    stats = {'counts': {'pitches': 1000, 'pa': 200, 'ab': 180},
+             'traditional': {'avg': measure, 'slg': measure, 'woba_fg_weights': measure},
+             'discipline': {'swing_pct': measure, 'chase_pct': measure}}
+    scope = 'overall|family:Fastballs'
+    distributions = {key: [i / 100 for i in range(40)] for key in
+                     ('avg', 'slg', 'woba_fg_weights', 'swing_pct', 'chase_pct')}
+    ref = {'cohorts': {scope: {'members': {'1': [1000, 200, 100]},
+                               'metrics': distributions}}}
+    result = {'season': 2026, 'filters': validate_filters(season=2026, bucket='Fastballs'),
+              'group_by': 'families', 'stats': stats,
+              'groups': [{'key': 'Fastballs', 'pitches': 1000, 'pa_ended': 200,
+                          'traditional': stats['traditional'], 'discipline': stats['discipline']}]}
+    with patch('app.services.performance_percentiles.load_reference', return_value=ref):
+        attach_percentiles(result, 1, 'R')
+    assert set(result['percentiles']) == {'woba_fg_weights', 'chase_pct'}
+    assert set(result['groups'][0]['percentiles']) == {'avg', 'slg', 'chase_pct'}

@@ -129,8 +129,10 @@ def build_season(season, source_hash):
             else:
                 shares[scope][0] += pa
                 shares[scope][1] += physical_pa
-            inventory[scope].append((pid, counts['pitches'], pa, minimum,
-                                     metric_values(sample, scope)))
+            values = metric_values(sample, scope)
+            if '|family:' in scope:
+                values.update(metric_values(sample, scope, table=True))
+            inventory[scope].append((pid, counts['pitches'], pa, minimum, values))
         if i % 50 == 0 or i == len(players):
             print(f'{season}: {i}/{len(players)} hitter seasons processed', flush=True)
     if counted != COVERAGE[season][2]:

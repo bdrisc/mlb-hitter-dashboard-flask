@@ -94,8 +94,6 @@ def metric_values(stats, scope, *, table=False):
     counts = stats.get('counts', {})
     full = scope == 'overall'
     keys = TABLE_KEYS if table else HIGH | LOW
-    if '|family:' in scope and not table:
-        keys = METRICS
     tracking = stats.get('published_bat_tracking', {})
     result = {}
     for group in GROUPS:
@@ -192,6 +190,10 @@ def ranks(reference, pid, scope, stats, *, table=False):
     result = {}
     for key, value in metric_values(stats, scope, table=table).items():
         values = cohort['metrics'].get(key, [])
+        # A value not present in its own frozen distribution indicates drift.
+        pos = bisect_left(values, value)
+        if pos == len(values) or values[pos] != value:
+            continue
         rank = percentile(values, value, lower=key in LOW)
         if rank is not None:
             result[key] = {'percentile': rank, 'peer_count': len(values), 'scope': scope,

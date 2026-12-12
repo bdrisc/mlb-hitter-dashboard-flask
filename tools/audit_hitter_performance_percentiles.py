@@ -31,6 +31,7 @@ def snapshot(app, expected, reference, label):
                     'ranks': ranks(reference, pid, scope, sample),
                 }
                 if '|family:' in scope:
+                    item['table_values'] = metric_values(sample, scope, table=True)
                     item['table_ranks'] = ranks(reference, pid, scope, sample, table=True)
                 result[(pid, scope)] = item
             if not result[(pid, 'overall')]['ranks']:
