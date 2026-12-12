@@ -79,5 +79,5 @@ def get_phase3_analysis(mlbam_id: int, season: int, filters: dict):
     result['player']={'mlbam_id':mlbam_id,'name':player.player_name or f'MLB {mlbam_id}',
                       'bats':player.bats,'throws':player.throws}
     result['published_fangraphs']=read_season(mlbam_id,season,is_full_season=result['is_full_season'])
-    from app.services.performance_percentiles import attach_percentiles
-    return attach_percentiles(result, mlbam_id, player.bats)
+    from app.services.performance_percentiles import attach_percentiles, observed_batting_side
+    return attach_percentiles(result, mlbam_id, observed_batting_side(rows, filters))

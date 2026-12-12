@@ -202,7 +202,7 @@
       addText(format(group.avg_velocity,'one'),`${fmt(group.measured_velocity_pitches)} of ${fmt(group.pitches)} pitches with valid velocity`);
       addText(group.share_pct==null?'—':group.share_pct.toFixed(1)+'%');
       addText(fmt(group.pa_ended),'Terminal plate appearances assigned to the actual batter in this pitch group; official season batting credit can differ on two-strike substitutions');
-      addMetric(group.traditional?.avg,'ratio','avg');addMetric(group.traditional?.slg,'ratio','slg');
+      addMetric(group.traditional?.avg,'ratio');addMetric(group.traditional?.slg,'ratio');
       addMetric(group.expected?.xwoba,'ratio','xwoba');addMetric(group.discipline?.swing_pct,'pct');
       addMetric(group.discipline?.chase_pct,'pct','chase_pct');addMetric(group.discipline?.whiff_pct,'pct','whiff_pct');
       addMetric(group.contact_quality?.hard_hit_pct,'pct','hard_hit_pct');addMetric(group.contact_quality?.barrel_pct,'pct','barrel_pct');

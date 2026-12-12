@@ -13,8 +13,8 @@ from app.models import Game, HitterSeason, Pitch, Player
 from app.services.competitive_swings import annotate_competitive
 from app.services.hitter_stats import compute
 from app.services.performance_percentiles import (
-    BASE_SCOPES, COVERAGE, FAMILIES, HIGH, LOW, METRICS, SCOPES,
-    full_threshold, metric_values, reference_path, split_threshold, validate_reference,
+    BASE_SCOPES, COVERAGE, FAMILIES, HIGH, LOW, METRICS, SCOPES, SCHEMA, QUALIFICATION,
+    full_threshold, metric_values, qualification_base, reference_path, split_threshold, validate_reference,
 )
 from app.services.phase2_queries import analysis_rows, fetch_scoring_row
 from app.services.phase3_analysis import COUNT_GROUPS, _teams, bucket_key
@@ -40,14 +40,12 @@ def closed_source(path):
     return path
 
 
-def scope_samples(rows, bats):
+def scope_samples(rows):
     # Competitive swings are qualified once on the complete hitter-season.
     samples = defaultdict(list)
     for row in annotate_competitive(rows):
         scopes = ['overall']
         hand, side = row.get('pitcher_throws'), row.get('batter_side')
-        if hand in ('L', 'R') and bats in ('L', 'R', 'S'):
-            scopes.append(f'hand:{bats}:{hand}')
         if side in ('L', 'R'):
             scopes.append(f'side:{side}')
             if hand in ('L', 'R'):
@@ -67,8 +65,8 @@ def scope_samples(rows, bats):
     return samples
 
 
-def sample_stats(rows, bats, season, pid):
-    samples = scope_samples(rows, bats)
+def sample_stats(rows, season, pid):
+    samples = scope_samples(rows)
     stats = {}
     cache = {}
     for scope, sample in samples.items():
@@ -114,9 +112,10 @@ def season_inventory(season):
 def build_season(season, source_hash):
     players, teams = season_inventory(season)
     inventory = defaultdict(list)
-    shares = defaultdict(lambda: [0, 0])
+    scope_pa = Counter()
+    total_physical_pa = 0
     counted = 0
-    for i, (pid, bats) in enumerate(players, 1):
+    for i, (pid, _) in enumerate(players, 1):
         rows = analysis_rows(pid, season)
         if not rows:
             continue
@@ -125,47 +124,50 @@ def build_season(season, source_hash):
         if not clubs or not clubs.issubset(teams):
             raise ValueError(f'Unknown team for {pid}')
         # For a traded player, use the longer of his clubs' actual schedules.
-        minimum = full_threshold(max(teams[club] for club in clubs))
-        stats, physical_pa = sample_stats(rows, bats, season, pid)
+        team_games = max(teams[club] for club in clubs)
+        stats, physical_pa = sample_stats(rows, season, pid)
+        total_physical_pa += physical_pa
         if stats['overall']['counts']['pitches'] != len(rows):
             raise ValueError(f'Physical pitch mismatch for {pid}')
         for scope, sample in stats.items():
             counts = sample['counts']
             pa = counts['pa']
-            if scope == 'overall':
-                shares[scope][0] += pa
-                shares[scope][1] += pa
-            else:
-                shares[scope][0] += pa
-                shares[scope][1] += physical_pa
+            scope_pa[scope] += pa
             values = metric_values(sample, scope)
             if '|family:' in scope:
                 values.update(metric_values(sample, scope, table=True))
-            inventory[scope].append((pid, counts['pitches'], pa, minimum, values))
+            inventory[scope].append((pid, counts['pitches'], pa, team_games, values))
         if i % 50 == 0 or i == len(players):
             print(f'{season}: {i}/{len(players)} hitter seasons processed', flush=True)
     if counted != COVERAGE[season][2]:
         raise ValueError('Pitch rows did not reconcile to the full-league inventory')
     cohorts = {}
     for scope in sorted(SCOPES):
-        numerator, denominator = shares[scope]
-        if not denominator:
-            raise ValueError(f'No league sample for {scope}')
+        # The denominator includes the ENTIRE applicable league population,
+        # including hitters with zero selected PA, not just split participants.
+        numerator = scope_pa[scope]
+        base = qualification_base(scope)
+        denominator = (numerator if scope == 'overall' else
+                       total_physical_pa if base == 'overall' else scope_pa[base])
+        if not 0 < numerator <= denominator:
+            raise ValueError(f'Invalid league PA share for {scope}')
         members = {}
         keys = METRICS if '|family:' in scope else HIGH | LOW
         distributions = {key: [] for key in sorted(keys)}
-        for pid, pitches, pa, full_min, values in inventory[scope]:
+        for pid, pitches, pa, team_games, values in inventory[scope]:
+            full_min = full_threshold(team_games)
             threshold = full_min if scope == 'overall' else split_threshold(
                 full_min, numerator, denominator
             )
             if pa < threshold:
                 continue
-            members[str(pid)] = [pitches, pa, threshold]
+            members[str(pid)] = [pitches, pa, threshold, team_games]
             for key, value in values.items():
                 distributions[key].append(value)
         cohorts[scope] = {'pa_share': [numerator, denominator], 'members': members,
                           'metrics': {k: sorted(v) for k, v in distributions.items()}}
-    data = {'schema': 1, 'season': season, 'coverage': list(COVERAGE[season]),
+    data = {'schema': SCHEMA, 'qualification': QUALIFICATION, 'season': season,
+            'coverage': list(COVERAGE[season]), 'physical_pa': total_physical_pa,
             'source_sha256': source_hash, 'cohorts': cohorts}
     validate_reference(data, season)
     if not all(len(cohorts['overall']['metrics'][k]) >= 20 for k in HIGH | LOW):
@@ -199,6 +201,10 @@ def main():
                           'coverage': result['coverage'], 'scopes': len(counts),
                           'overall_qualified': counts['overall'],
                           'base_cohorts': {s: counts[s] for s in BASE_SCOPES},
+                          'qualification': QUALIFICATION,
+                          'cutoffs_162': {s: (full_threshold(162) if s == 'overall' else
+                                              split_threshold(full_threshold(162), *c['pa_share']))
+                                          for s, c in result['cohorts'].items()},
                           'metric_observations': sum(len(v) for c in result['cohorts'].values()
                                                      for v in c['metrics'].values()),
                           'sha256': sha256(path), 'output': str(path)}, indent=2))

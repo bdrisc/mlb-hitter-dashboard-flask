@@ -23,7 +23,7 @@ def snapshot(app, expected, reference, label):
             rows = analysis_rows(pid, 2026)
             if len(rows) != expected[pid]:
                 raise ValueError(f'{label}: pitch count mismatch for {pid}')
-            stats, _ = sample_stats(rows, player.bats, 2026, pid)
+            stats, _ = sample_stats(rows, 2026, pid)
             for scope, sample in stats.items():
                 item = {
                     'pitches': sample['counts']['pitches'],

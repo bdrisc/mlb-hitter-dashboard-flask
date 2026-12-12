@@ -13,6 +13,8 @@ COVERAGE = {2025: (2430, 673, 712528), 2026: (2429, 662, 716792)}
 FAMILIES = PITCH_FAMILY_ORDER[:3]
 MIN_PEERS = 20
 MIN_PA = 30
+SCHEMA = 2
+QUALIFICATION = '2.2 PA/team game; ceil full cutoff; observed PA share; minimum 30 split PA'
 # Positive direction = higher percentile. Batted-ball rates are directional
 # conventions, not independent measures of run value.
 HIGH = frozenset((
@@ -24,16 +26,15 @@ HIGH = frozenset((
 LOW = frozenset((
     'k_pct', 'chase_pct', 'whiff_pct', 'swstr_pct', 'ground_ball_pct', 'popup_pct',
 ))
-TABLE_KEYS = frozenset(('avg', 'slg', 'xwoba', 'chase_pct', 'whiff_pct',
+TABLE_KEYS = frozenset(('xwoba', 'chase_pct', 'whiff_pct',
                         'hard_hit_pct', 'barrel_pct', 'avg_ev'))
 METRICS = HIGH | LOW | TABLE_KEYS
 GROUPS = ('traditional', 'discipline', 'contact_quality', 'expected',
           'batted_ball', 'bat_tracking')
-HAND_SCOPES = tuple(f'hand:{b}:{p}' for b in 'LRS' for p in 'LR')
 SIDE_SCOPES = tuple(f'side:{b}' for b in 'LR')
 MATCH_SCOPES = tuple(f'match:{b}:{p}' for b in 'LR' for p in 'LR')
 BASE_SCOPES = (
-    'overall', *HAND_SCOPES, *SIDE_SCOPES, *MATCH_SCOPES,
+    'overall', *SIDE_SCOPES, *MATCH_SCOPES,
     *(f'count:{g}' for g in COUNT_GROUPS), 'venue:home', 'venue:away',
 )
 SCOPES = frozenset((*BASE_SCOPES, *(f'{s}|family:{f}' for s in BASE_SCOPES for f in FAMILIES)))
@@ -44,15 +45,42 @@ def reference_path(season):
 
 
 def full_threshold(games):
-    # MLB batting-title convention: 3.1 PA per team game, rounded to nearest integer.
-    return (31 * games + 5) // 10
+    # Minimum actual PA needed to reach the requested 2.2 PA/team game.
+    return (22 * games + 9) // 10
 
 
 def split_threshold(full_min, sample_pa, base_pa):
+    if not 0 < sample_pa <= base_pa:
+        raise ValueError('Invalid observed split PA share')
     return max(MIN_PA, (full_min * sample_pa + base_pa - 1) // base_pa)
 
 
-def base_scope(filters, bats):
+def qualification_base(scope):
+    """Same batting-side population for matchup shares; total league otherwise."""
+    base = scope.split('|', 1)[0]
+    if base.startswith('match:'):
+        return 'side:' + base.split(':')[1]
+    return 'overall'
+
+
+def observed_batting_side(rows, filters):
+    """Use actual batting side, not the roster's L/R/S designation.
+
+    Determine the side before a family drilldown so the comparison population
+    stays consistent throughout the report. Mixed/unknown sides are unranked.
+    """
+    hand = filters.get('pitcher_hand')
+    if not hand:
+        return None
+    sides = {r.get('batter_side') for r in rows if r.get('pitcher_throws') == hand}
+    if sides == {'L'}:
+        return 'L'
+    if sides == {'R'}:
+        return 'R'
+    return None
+
+
+def base_scope(filters, observed_side=None):
     if any(filters.get(k) for k in ('zones', 'team', 'opponent', 'date_from', 'date_to')):
         return None
     hand, side = filters.get('pitcher_hand'), filters.get('batter_side')
@@ -62,7 +90,7 @@ def base_scope(filters, bats):
     if hand and side:
         return f'match:{side}:{hand}'
     if hand:
-        return f'hand:{bats}:{hand}' if bats in ('L', 'R', 'S') else None
+        return f'match:{observed_side}:{hand}' if observed_side in ('L', 'R') else None
     if side:
         return f'side:{side}'
     if count:
@@ -75,8 +103,8 @@ def base_scope(filters, bats):
     return 'overall'
 
 
-def scope_key(filters, bats, *, family=None):
-    scope = base_scope(filters, bats)
+def scope_key(filters, observed_side=None, *, family=None):
+    scope = base_scope(filters, observed_side)
     if scope is None:
         return None
     if family is None:
@@ -135,21 +163,48 @@ def percentile(values, value, *, lower=False):
 
 def validate_reference(data, season):
     expected = COVERAGE[season]
-    if (data.get('schema') != 1 or data.get('season') != season
+    if (data.get('schema') != SCHEMA or data.get('season') != season
+            or data.get('qualification') != QUALIFICATION
             or data.get('coverage') != list(expected) or set(data.get('cohorts', {})) != SCOPES):
         raise ValueError('Invalid hitter percentile reference coverage or inventory')
     cohorts = data['cohorts']
     if len(cohorts['overall']['members']) < 100:
         raise ValueError('Incomplete overall qualified population')
+    total_pa = data['physical_pa']
+    if type(total_pa) is not int or total_pa <= 0:
+        raise ValueError('Invalid league physical PA total')
+    side_pa = {side: cohorts['side:' + side]['pa_share'][0] for side in ('L', 'R')}
+    if sum(side_pa.values()) != total_pa:
+        raise ValueError('Batting-side PA totals do not reconcile')
+    for side in ('L', 'R'):
+        if sum(cohorts[f'match:{side}:{hand}']['pa_share'][0] for hand in ('L', 'R')) != side_pa[side]:
+            raise ValueError('Handedness-matchup PA totals do not reconcile')
+    if sum(cohorts['venue:' + venue]['pa_share'][0] for venue in ('home', 'away')) != total_pa:
+        raise ValueError('Venue PA totals do not reconcile')
+    if sum(cohorts['count:' + group]['pa_share'][0] for group in ('ahead', 'behind', 'even')) != total_pa:
+        raise ValueError('Count group PA totals do not reconcile')
     for scope, cohort in cohorts.items():
         members, metrics = cohort['members'], cohort['metrics']
         share = cohort['pa_share']
-        if len(share) != 2 or not 0 <= share[0] <= share[1] or share[1] <= 0:
+        if (len(share) != 2 or any(type(x) is not int for x in share)
+                or not 0 < share[0] <= share[1]):
             raise ValueError('Invalid scope PA share')
+        base = qualification_base(scope)
+        if scope != 'overall':
+            expected_base = total_pa if base == 'overall' else side_pa[base[-1]]
+            if share[1] != expected_base:
+                raise ValueError('Incorrect league split denominator')
+        elif share[0] != share[1]:
+            raise ValueError('Overall PA share must be 100%')
         for pid, row in members.items():
-            if (not pid.isdigit() or len(row) != 3 or any(type(x) is not int for x in row)
-                    or not 0 < row[2] <= row[1] <= row[0]):
+            if (not pid.isdigit() or len(row) != 4 or any(type(x) is not int for x in row)
+                    or not 0 < row[2] <= row[1] <= row[0] or row[3] not in (161, 162)):
                 raise ValueError('Invalid qualified sample')
+            minimum = full_threshold(row[3])
+            if scope != 'overall':
+                minimum = split_threshold(minimum, *share)
+            if row[2] != minimum:
+                raise ValueError('Invalid qualification cutoff')
         allowed = METRICS if '|family:' in scope else HIGH | LOW
         if set(metrics) != allowed:
             raise ValueError('Invalid metric inventory')
@@ -201,16 +256,16 @@ def ranks(reference, pid, scope, stats, *, table=False):
     return result
 
 
-def attach_percentiles(result, pid, bats):
+def attach_percentiles(result, pid, observed_side=None):
     ref = load_reference(result['season'])
     filters = result['filters']
-    scope = scope_key(filters, bats)
+    scope = scope_key(filters, observed_side)
     result['percentiles'] = ranks(ref, pid, scope, result['stats'])
     if result['group_by'] == 'families':
         for group in result['groups']:
             # The group table is evaluated before the focus-bucket drilldown.
             stats = {**group, 'counts': {'pitches': group['pitches'], 'pa': group['pa_ended']}}
             group['percentiles'] = ranks(
-                ref, pid, scope_key(filters, bats, family=group['key']), stats, table=True
+                ref, pid, scope_key(filters, observed_side, family=group['key']), stats, table=True
             )
     return result

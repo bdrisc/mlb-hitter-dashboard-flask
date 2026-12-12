@@ -1,8 +1,8 @@
 """Bounded actual analysis-endpoint probe for rank routing and local installs."""
 from app.extensions import db
 from app.models import Player
-from app.services.performance_percentiles import scope_key
-from app.services.phase2_queries import get_phase3_analysis
+from app.services.performance_percentiles import observed_batting_side, scope_key
+from app.services.phase2_queries import analysis_rows, get_phase3_analysis
 from app.services.phase3_analysis import COUNT_GROUPS, validate_filters
 
 
@@ -28,12 +28,14 @@ def collect(app, ids, expected_samples=None):
             {'group_by': 'types'}, {'group_by': 'velocity'},
         ]
         for bats, pid in sorted(reps.items()):
+            rows = analysis_rows(pid, 2026)
             for params in scenarios:
                 filters = validate_filters(season=2026, **params)
                 data = get_phase3_analysis(pid, 2026, filters)
                 if data is None:
                     raise ValueError(f'Missing analysis for {pid}')
-                scope = scope_key(filters, bats)
+                side = observed_batting_side(rows, filters)
+                scope = scope_key(filters, side)
                 actual = data['percentiles']
                 groups = [{'key': g['key'], 'pitches': g['pitches'], 'pa': g['pa_ended'],
                            'ranks': g.get('percentiles', {})} for g in data['groups']]
@@ -42,7 +44,7 @@ def collect(app, ids, expected_samples=None):
                     if actual != expected:
                         raise ValueError(f'Analysis overview rank routing mismatch: {pid} {params}')
                     for group in groups:
-                        family = scope_key(filters, bats, family=group['key'])
+                        family = scope_key(filters, side, family=group['key'])
                         expected = (expected_samples.get((pid, family), {}).get('table_ranks', {})
                                     if data['group_by'] == 'families' else {})
                         if group['ranks'] != expected:
