@@ -135,3 +135,67 @@ def test_count_groups_preserve_full_counts_only_in_two_strikes():
     counts = {f'{b}-{s}': 10 for b in range(4) for s in range(3)}
     assert sum(counts[c] for g in ('ahead', 'behind', 'even')
                for c in COUNT_GROUPS[g].split(',')) + counts['3-2'] == sum(counts.values())
+
+
+
+def test_missing_inning_preserves_original_venue_filter_and_schedule():
+    from tools.build_hitter_performance_percentiles import qualification_schedule
+    from app.services.hitter_stats import compute
+    teams = {'BAL': 161, 'NYY': 161, 'BOS': 162}
+    known = {'game_pk': 1, 'at_bat_number': 1, 'home_team': 'BAL',
+             'away_team': 'BOS', 'inning_half': 'Bot', 'pitch_type': 'FF',
+             'pitcher_throws': 'R', 'batter_side': 'L', 'balls': 0, 'strikes': 0,
+             'description': 'called_strike'}
+    missing = {**known, 'inning_half': None, 'description': 'automatic_ball',
+               'events': 'walk', 'balls': 3, 'strikes': 1}
+    assert qualification_schedule([known, missing], teams) == (161, 1, False)
+    samples = scope_samples([known, missing])
+    assert len(samples['overall']) == 2
+    assert len(samples['venue:home']) == 1
+    assert 'venue:away' not in samples
+    assert compute(samples['overall'], season=2026)['counts']['pa'] == 1
+    assert compute(samples['venue:home'], season=2026)['counts']['pa'] == 0
+    assert compute(samples['count:ahead'], season=2026)['counts']['pa'] == 1
+    assert compute(samples['match:L:R'], season=2026)['counts']['pa'] == 1
+    # Unknown venue in a different game with no same-game evidence:
+    # use the conservative cutoff without inventing a batting team.
+    assert qualification_schedule([known, {**missing, 'game_pk': 2}], teams) == (162, 1, True)
+    assert qualification_schedule([{**missing, 'away_team': 'NYY'}], teams) == (161, 1, False)
+    assert qualification_schedule([{**missing, 'away_team': 'BOS'}], teams) == (162, 1, True)
+
+
+def test_sealed_public_source_missing_venue_regression():
+    """Exercise real source rows, not only idealized synthetic fixtures."""
+    from pathlib import Path
+    from collections import Counter
+    from sqlalchemy import select
+    from app import create_app
+    from app.extensions import db
+    from app.models import Game, Pitch
+    from app.services.phase2_queries import analysis_rows
+    from tools.build_hitter_performance_percentiles import qualification_schedule, sample_stats
+
+    folder = Path(__file__).resolve().parents[1] / 'public_release_verified'
+    app = create_app({'APP_ENV': 'development', 'PUBLIC_HITTER_SNAPSHOT_DIR': str(folder)})
+    with app.app_context():
+        teams = Counter()
+        for home, away in db.session.execute(select(Game.home_team, Game.away_team)):
+            teams.update((home, away))
+        assert len(teams) == 30 and all(n in (161, 162) for n in teams.values())
+        pid = db.session.scalar(select(Pitch.batter_id).where(
+            Pitch.inning_half.is_(None), Pitch.events.is_not(None)
+        ).order_by(Pitch.batter_id).limit(1))
+        assert pid is not None
+        rows = analysis_rows(pid, 2026)
+        schedule, missing, _ = qualification_schedule(rows, teams)
+        assert schedule in (161, 162) and missing > 0
+        stats, physical_pa = sample_stats(rows, 2026, pid)
+        from app.services.phase3_analysis import _teams
+        from app.services.hitter_stats import OFFICIAL_PA_EVENTS
+        missing_pa = sum(_teams(r)[0] is None and
+                         (r.get('events') or '').lower() in OFFICIAL_PA_EVENTS for r in rows)
+        observed_pa = sum(stats.get('venue:' + v, {}).get('counts', {}).get('pa', 0)
+                          for v in ('home', 'away'))
+        assert observed_pa + missing_pa == physical_pa
+        db.session.remove()
+        db.engine.dispose()

@@ -109,23 +109,76 @@ def season_inventory(season):
     return players, teams
 
 
+def qualification_schedule(rows, teams):
+    """Find the longest supported club schedule without filling raw venue data.
+
+    A missing inning half does not make the game or its two teams unknown.
+    Use an identified batting club from the same PA/game when available.
+    If neither exists, keep both possible clubs and use the longer schedule;
+    record when that conservative choice changes the player's cutoff.
+    """
+    known = set()
+    by_game = defaultdict(set)
+    by_pa = defaultdict(set)
+    missing = []
+    for row in rows:
+        home = str(row.get('home_team') or '').upper()
+        away = str(row.get('away_team') or '').upper()
+        if home == away or home not in teams or away not in teams:
+            raise ValueError('Invalid clubs in source pitch game')
+        _, club, _ = _teams(row)
+        game = row['game_pk']
+        pa = (game, row['at_bat_number'])
+        if club is None:
+            missing.append((game, pa, {home, away}))
+        elif club in (home, away):
+            known.add(club)
+            by_game[game].add(club)
+            by_pa[pa].add(club)
+        else:
+            raise ValueError('Unrecognized batting club')
+    supported = set(known)
+    unresolved = set()
+    for game, pa, candidates in missing:
+        evidence = by_pa.get(pa) or by_game.get(game)
+        if evidence:
+            if not evidence.issubset(candidates):
+                raise ValueError('Contradictory batting club evidence')
+            supported.update(evidence)
+        else:
+            unresolved.update(candidates)
+    possible = supported | unresolved
+    if not possible:
+        raise ValueError('No team schedule evidence')
+    maximum = max(teams[club] for club in possible)
+    conservative = bool(unresolved and (
+        not supported or maximum > max(teams[club] for club in supported)
+    ) and len({teams[club] for club in possible}) > 1)
+    return maximum, len(missing), conservative
+
+
 def build_season(season, source_hash):
     players, teams = season_inventory(season)
     inventory = defaultdict(list)
     scope_pa = Counter()
     count_pa = Counter({f'{b}-{s}': 0 for b in range(4) for s in range(3)})
     total_physical_pa = 0
+    venue_missing_rows = venue_missing_pa = conservative_hitters = 0
     counted = 0
     for i, (pid, _) in enumerate(players, 1):
         rows = analysis_rows(pid, season)
         if not rows:
             continue
         counted += len(rows)
-        clubs = {_teams(row)[1] for row in rows}
-        if not clubs or not clubs.issubset(teams):
-            raise ValueError(f'Unknown team for {pid}')
-        # For a traded player, use the longer of his clubs' actual schedules.
-        team_games = max(teams[club] for club in clubs)
+        # Schedule evidence is independent of venue eligibility. Never
+        # assign missing innings to the home/away samples.
+        team_games, missing_rows, conservative = qualification_schedule(rows, teams)
+        venue_missing_rows += missing_rows
+        conservative_hitters += int(conservative)
+        venue_missing_pa += sum(
+            _teams(r)[0] is None and (r.get('events') or '').lower() in OFFICIAL_PA_EVENTS
+            for r in rows
+        )
         stats, physical_pa = sample_stats(rows, season, pid)
         total_physical_pa += physical_pa
         count_pa.update(f"{r.get('balls')}-{r.get('strikes')}" for r in rows
@@ -172,6 +225,9 @@ def build_season(season, source_hash):
     data = {'schema': SCHEMA, 'qualification': QUALIFICATION, 'season': season,
             'coverage': list(COVERAGE[season]), 'physical_pa': total_physical_pa,
             'count_pa': dict(count_pa),
+            'venue_missing': {'pitch_rows': venue_missing_rows, 'pa': venue_missing_pa},
+            'schedule_audit': {'unknown_team_rows': venue_missing_rows,
+                               'conservative_hitters': conservative_hitters},
             'source_sha256': source_hash, 'cohorts': cohorts}
     validate_reference(data, season)
     if not all(len(cohorts['overall']['metrics'][k]) >= 20 for k in HIGH | LOW):
@@ -206,6 +262,8 @@ def main():
                           'overall_qualified': counts['overall'],
                           'base_cohorts': {s: counts[s] for s in BASE_SCOPES},
                           'qualification': QUALIFICATION,
+                          'venue_missing': result['venue_missing'],
+                          'schedule_audit': result['schedule_audit'],
                           'cutoffs_162': {s: (full_threshold(162) if s == 'overall' else
                                               split_threshold(full_threshold(162), *c['pa_share']))
                                           for s, c in result['cohorts'].items()},

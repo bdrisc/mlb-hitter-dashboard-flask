@@ -13,7 +13,7 @@ COVERAGE = {2025: (2430, 673, 712528), 2026: (2429, 662, 716792)}
 FAMILIES = PITCH_FAMILY_ORDER[:3]
 MIN_PEERS = 20
 MIN_PA = 30
-SCHEMA = 2
+SCHEMA = 3
 QUALIFICATION = '2.2 PA/team game; ceil full cutoff; observed PA share; minimum 30 split PA'
 # Positive direction = higher percentile. Batted-ball rates are directional
 # conventions, not independent measures of run value.
@@ -179,8 +179,23 @@ def validate_reference(data, season):
     for side in ('L', 'R'):
         if sum(cohorts[f'match:{side}:{hand}']['pa_share'][0] for hand in ('L', 'R')) != side_pa[side]:
             raise ValueError('Handedness-matchup PA totals do not reconcile')
-    if sum(cohorts['venue:' + venue]['pa_share'][0] for venue in ('home', 'away')) != total_pa:
+    # The live venue filter excludes rows whose original inning half is
+    # missing. Do not guess venue or quietly drop those PAs from the league base.
+    venue_missing = data['venue_missing']
+    missing_rows, missing_pa = venue_missing['pitch_rows'], venue_missing['pa']
+    if (type(missing_rows) is not int or type(missing_pa) is not int
+            or not 0 <= missing_pa <= missing_rows <= expected[2]
+            or missing_pa > total_pa):
+        raise ValueError('Invalid missing-venue inventory')
+    if (sum(cohorts['venue:' + v]['pa_share'][0] for v in ('home', 'away'))
+            + missing_pa != total_pa):
         raise ValueError('Venue PA totals do not reconcile')
+    schedule = data['schedule_audit']
+    if (type(schedule['conservative_hitters']) is not int
+            or not 0 <= schedule['conservative_hitters'] <= expected[1]
+            or type(schedule['unknown_team_rows']) is not int
+            or schedule['unknown_team_rows'] != missing_rows):
+        raise ValueError('Invalid team schedule audit')
     count_pa = data['count_pa']
     all_counts = {f'{b}-{s}' for b in range(4) for s in range(3)}
     if (set(count_pa) != all_counts
