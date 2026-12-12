@@ -1,0 +1,72 @@
+from app.services.phase3_analysis import validate_filters, _selected
+from app.services.performance_percentiles import (
+    HIGH, LOW, TABLE_KEYS, full_threshold, metric_values, percentile, ranks,
+    scope_key, split_threshold,
+)
+from tools.build_hitter_performance_percentiles import scope_samples
+
+
+def test_scope_and_threshold():
+    assert full_threshold(162) == 502
+    assert full_threshold(161) == 499
+    assert split_threshold(502, 25, 100) == 126
+    assert split_threshold(502, 1, 100) == 30
+    assert scope_key(validate_filters(season=2026), 'S') == 'overall'
+    assert scope_key(validate_filters(season=2026, pitcher_hand='L'), 'S') == 'hand:S:L'
+    assert scope_key(validate_filters(season=2026, batter_side='R'), 'S') == 'side:R'
+    assert scope_key(validate_filters(season=2026, pitcher_hand='L', batter_side='R'),
+                     'S') == 'match:R:L'
+    assert scope_key(validate_filters(season=2026, count_group='ahead'), 'R') == 'count:ahead'
+    assert scope_key(validate_filters(season=2026, count='0-0'), 'R') is None
+    assert scope_key(validate_filters(season=2026, home_away='away'), 'R') == 'venue:away'
+    assert scope_key(validate_filters(season=2026, pitcher_hand='L', home_away='home'), 'R') is None
+    assert scope_key(validate_filters(season=2026, bucket='Fastballs'), 'L') == 'overall|family:Fastballs'
+    assert scope_key(validate_filters(season=2026, group_by='types', bucket='FF'), 'R') is None
+    assert scope_key(validate_filters(season=2026, zones='1'), 'R') is None
+
+
+def test_metric_directions_and_exclusions():
+    assert len(HIGH | LOW) == 23 and not HIGH & LOW
+    assert 'swing_pct' not in HIGH | LOW | TABLE_KEYS
+    assert not {'avg_la', 'fast_swing_pct', 'avg_swing_length', 'decision_plus',
+                'respected_plus'} & (HIGH | LOW)
+    values = list(range(20))
+    assert percentile(values, 10) == 52.5
+    assert percentile(values, 10, lower=True) == 47.5
+    assert percentile([0] * 30, 0) is None
+    assert percentile([1, 2], 2) is None
+
+
+def test_metric_source_and_sample_gates():
+    measure = {'value': .3, 'status': 'ok', 'denominator': 100}
+    stats = {'counts': {'pitches': 2000, 'pa': 600, 'ab': 500},
+             'traditional': {'woba_fg_weights': measure, 'avg': measure},
+             'expected': {'xwoba': measure},
+             'discipline': {'chase_pct': {**measure, 'denominator': 19}}}
+    assert metric_values(stats, 'overall') == {'woba_fg_weights': .3}
+    stats['expected']['xwoba'] = {**measure, 'source': 'published_baseball_savant',
+                                  'source_pa': 600, 'denominator': None}
+    assert metric_values(stats, 'overall')['xwoba'] == .3
+    ref = {'cohorts': {'overall': {'members': {'1': [2000, 600, 502]},
+                                    'metrics': {'woba_fg_weights': [i/100 for i in range(40)]}}}}
+    assert ranks(ref, 1, 'overall', stats)['woba_fg_weights']['peer_count'] == 40
+    assert ranks(ref, 2, 'overall', stats) == {}
+    stats['counts']['pitches'] = 1999
+    assert ranks(ref, 1, 'overall', stats) == {}
+
+
+def test_builder_scopes_match_filter_contract():
+    rows = [{'balls': b, 'strikes': s, 'batter_side': side,
+             'pitcher_throws': hand, 'inning_half': half, 'pitch_type': pitch}
+            for b in range(4) for s in range(3) for side in 'LR' for hand in 'LR'
+            for half in ('Top', 'Bot') for pitch in ('FF', 'SL', 'CH')]
+    scopes = scope_samples(rows, 'S')
+    for params in ({}, {'count_group': 'ahead'}, {'count_group': 'behind'},
+                   {'count_group': 'even'}, {'count_group': 'two_strikes'},
+                   {'pitcher_hand': 'R'}, {'batter_side': 'L'},
+                   {'pitcher_hand': 'L', 'batter_side': 'R'}, {'home_away': 'home'}):
+        filters = validate_filters(season=2026, **params)
+        key = scope_key(filters, 'S')
+        expected = [r for r in rows if _selected(r, filters)]
+        assert len(scopes[key]) == len(expected)
+        assert len(scopes[key+'|family:Fastballs']) == sum(r['pitch_type']=='FF' for r in expected)

@@ -1,0 +1,198 @@
+"""Read-only full-league reference builder for the audited hitter SQLite database."""
+from argparse import ArgumentParser
+from collections import Counter, defaultdict
+from pathlib import Path
+import json
+
+from sqlalchemy import func, select
+
+from app import create_app
+from app.extensions import db
+from app.models import Game, HitterSeason, Pitch, Player
+from app.services.competitive_swings import annotate_competitive
+from app.services.hitter_stats import compute
+from app.services.performance_percentiles import (
+    BASE_SCOPES, COVERAGE, FAMILIES, HIGH, LOW, METRICS, SCOPES,
+    full_threshold, metric_values, reference_path, split_threshold, validate_reference,
+)
+from app.services.phase2_queries import analysis_rows, fetch_scoring_row
+from app.services.phase3_analysis import COUNT_GROUPS, _teams, bucket_key
+from app.services.public_snapshot import read_only_url, sha256
+from app.services.savant_bat_tracking import published_tracking
+from app.services.savant_expected import apply_published_expected
+from app.services.traditional_scoring import apply_full_season_credit
+
+
+def source_app(path):
+    return create_app({
+        'APP_ENV': 'development',
+        'PUBLIC_HITTER_SNAPSHOT_DIR': '',
+        'SQLALCHEMY_DATABASE_URI': read_only_url(path),
+    })
+
+
+def closed_source(path):
+    path = Path(path).resolve(strict=True)
+    for suffix in ('-wal', '-journal'):
+        if Path(str(path) + suffix).exists():
+            raise ValueError('Close the local SQLite writer before building references')
+    return path
+
+
+def scope_samples(rows, bats):
+    # Competitive swings are qualified once on the complete hitter-season.
+    samples = defaultdict(list)
+    for row in annotate_competitive(rows):
+        scopes = ['overall']
+        hand, side = row.get('pitcher_throws'), row.get('batter_side')
+        if hand in ('L', 'R') and bats in ('L', 'R', 'S'):
+            scopes.append(f'hand:{bats}:{hand}')
+        if side in ('L', 'R'):
+            scopes.append(f'side:{side}')
+            if hand in ('L', 'R'):
+                scopes.append(f'match:{side}:{hand}')
+        count = f"{row.get('balls')}-{row.get('strikes')}"
+        for group, counts in COUNT_GROUPS.items():
+            if count in counts.split(','):
+                scopes.append(f'count:{group}')
+        venue, _, _ = _teams(row)
+        if venue in ('home', 'away'):
+            scopes.append(f'venue:{venue}')
+        family = bucket_key(row, 'families')
+        for scope in scopes:
+            samples[scope].append(row)
+            if family in FAMILIES:
+                samples[f'{scope}|family:{family}'].append(row)
+    return samples
+
+
+def sample_stats(rows, bats, season, pid):
+    samples = scope_samples(rows, bats)
+    stats = {}
+    for scope, sample in samples.items():
+        stats[scope] = compute(sample, season=season)
+    overall = stats['overall']
+    physical_pa = overall['counts']['pa']
+    # Exactly the same season-only overlays as the dashboard.
+    apply_full_season_credit(overall, rows, season, pid, fetch_scoring_row)
+    apply_published_expected(overall, pid, season)
+    overall['published_bat_tracking'] = published_tracking(pid, season, is_full_season=True)
+    return stats, physical_pa
+
+
+def season_inventory(season):
+    games = db.session.execute(select(Game.home_team, Game.away_team, Game.game_type)
+                               .where(Game.season == season)).all()
+    players = db.session.execute(select(HitterSeason.mlb_id, Player.bats)
+                                 .join(Player, Player.mlb_id == HitterSeason.mlb_id)
+                                 .where(HitterSeason.season == season)
+                                 .order_by(HitterSeason.mlb_id)).all()
+    pitch_rows = db.session.scalar(select(func.count(Pitch.pitch_id))
+                                   .join(Game, Game.game_pk == Pitch.game_pk)
+                                   .where(Game.season == season))
+    if (len(games), len(players), pitch_rows) != COVERAGE[season]:
+        raise ValueError(f'Unexpected full-league inventory for {season}')
+    teams = Counter()
+    for home, away, kind in games:
+        if kind != 'R' or not home or not away or home == away:
+            raise ValueError('Expected regular-season games with valid teams')
+        teams.update((home, away))
+    if len(teams) != 30 or any(n not in (161, 162) for n in teams.values()):
+        raise ValueError('Invalid team schedule inventory')
+    return players, teams
+
+
+def build_season(season, source_hash):
+    players, teams = season_inventory(season)
+    inventory = defaultdict(list)
+    shares = defaultdict(lambda: [0, 0])
+    counted = 0
+    for i, (pid, bats) in enumerate(players, 1):
+        rows = analysis_rows(pid, season)
+        if not rows:
+            continue
+        counted += len(rows)
+        clubs = {_teams(row)[1] for row in rows}
+        if not clubs or not clubs.issubset(teams):
+            raise ValueError(f'Unknown team for {pid}')
+        # For a traded player, use the longer of his clubs' actual schedules.
+        minimum = full_threshold(max(teams[club] for club in clubs))
+        stats, physical_pa = sample_stats(rows, bats, season, pid)
+        if stats['overall']['counts']['pitches'] != len(rows):
+            raise ValueError(f'Physical pitch mismatch for {pid}')
+        for scope, sample in stats.items():
+            counts = sample['counts']
+            pa = counts['pa']
+            if scope == 'overall':
+                shares[scope][0] += pa
+                shares[scope][1] += pa
+            else:
+                shares[scope][0] += pa
+                shares[scope][1] += physical_pa
+            inventory[scope].append((pid, counts['pitches'], pa, minimum,
+                                     metric_values(sample, scope)))
+        if i % 50 == 0 or i == len(players):
+            print(f'{season}: {i}/{len(players)} hitter seasons processed', flush=True)
+    if counted != COVERAGE[season][2]:
+        raise ValueError('Pitch rows did not reconcile to the full-league inventory')
+    cohorts = {}
+    for scope in sorted(SCOPES):
+        numerator, denominator = shares[scope]
+        if not denominator:
+            raise ValueError(f'No league sample for {scope}')
+        members = {}
+        keys = METRICS if '|family:' in scope else HIGH | LOW
+        distributions = {key: [] for key in sorted(keys)}
+        for pid, pitches, pa, full_min, values in inventory[scope]:
+            threshold = full_min if scope == 'overall' else split_threshold(
+                full_min, numerator, denominator
+            )
+            if pa < threshold:
+                continue
+            members[str(pid)] = [pitches, pa, threshold]
+            for key, value in values.items():
+                distributions[key].append(value)
+        cohorts[scope] = {'pa_share': [numerator, denominator], 'members': members,
+                          'metrics': {k: sorted(v) for k, v in distributions.items()}}
+    data = {'schema': 1, 'season': season, 'coverage': list(COVERAGE[season]),
+            'source_sha256': source_hash, 'cohorts': cohorts}
+    validate_reference(data, season)
+    if not all(len(cohorts['overall']['metrics'][k]) >= 20 for k in HIGH | LOW):
+        raise ValueError('Incomplete overall metric coverage')
+    return data
+
+
+def main():
+    p = ArgumentParser(description=__doc__)
+    p.add_argument('--source', type=Path, default=Path('instance/hitter_dashboard.sqlite3'))
+    p.add_argument('--season', type=int, choices=(2025, 2026), action='append')
+    args = p.parse_args()
+    source = closed_source(args.source)
+    before = sha256(source)
+    app = source_app(source)
+    with app.app_context():
+        results = [build_season(season, before) for season in (args.season or (2025, 2026))]
+        db.session.remove()
+        db.engine.dispose()
+    if sha256(closed_source(source)) != before:
+        raise ValueError('Source database changed; discard all results')
+    for result in results:
+        season = result['season']
+        path = reference_path(season)
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(json.dumps(result, separators=(',', ':'), allow_nan=False) + '\n',
+                             encoding='utf-8')
+        temporary.replace(path)
+        counts = {s: len(c['members']) for s, c in result['cohorts'].items()}
+        print(json.dumps({'status': 'PASS', 'season': season,
+                          'coverage': result['coverage'], 'scopes': len(counts),
+                          'overall_qualified': counts['overall'],
+                          'base_cohorts': {s: counts[s] for s in BASE_SCOPES},
+                          'metric_observations': sum(len(v) for c in result['cohorts'].values()
+                                                     for v in c['metrics'].values()),
+                          'sha256': sha256(path), 'output': str(path)}, indent=2))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
