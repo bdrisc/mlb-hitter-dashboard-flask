@@ -173,7 +173,7 @@ def load_reference(season):
     try:
         st = path.stat()
         return _load(str(path), st.st_mtime_ns, st.st_size, season)
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         return None
 
 

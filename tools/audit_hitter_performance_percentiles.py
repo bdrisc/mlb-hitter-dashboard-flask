@@ -10,6 +10,7 @@ from app.services.performance_percentiles import load_reference, metric_values, 
 from app.services.phase2_queries import analysis_rows
 from app.services.public_snapshot import sha256, verified_manifest
 from tools.build_hitter_performance_percentiles import closed_source, sample_stats, source_app
+from tools.hitter_percentile_probe import collect
 
 
 def snapshot(app, expected, reference, label):
@@ -72,10 +73,16 @@ def main():
     for pid, scope in sorted(left.keys() | right.keys()):
         if left.get((pid, scope)) != right.get((pid, scope)):
             differences.append({'mlbam_id': pid, 'scope': scope})
+    print('Checking actual analysis responses for representative hitters...', flush=True)
+    local_probe = collect(local, list(expected), left)
+    public_probe = collect(public, list(expected), right)
+    if local_probe != public_probe:
+        differences.append({'scope': 'actual_analysis_response'})
     if sha256(closed_source(source)) != local_hash or sha256(public_path) != public_hash:
         raise ValueError('Source file changed during audit')
     report = {'status': 'FAIL' if differences else 'PASS', 'hitters': len(expected),
               'hitter_scope_comparisons': len(left),
+              'actual_analysis_comparisons': len(local_probe),
               'overview_rank_comparisons': sum(len(r['ranks']) for r in left.values()),
               'table_rank_comparisons': sum(len(r.get('table_ranks', {})) for r in left.values()),
               'differences': differences}

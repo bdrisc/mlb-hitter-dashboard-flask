@@ -1,6 +1,7 @@
 """Read-only full-league reference builder for the audited hitter SQLite database."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
+from copy import deepcopy
 from pathlib import Path
 import json
 
@@ -69,9 +70,17 @@ def scope_samples(rows, bats):
 def sample_stats(rows, bats, season, pid):
     samples = scope_samples(rows, bats)
     stats = {}
+    cache = {}
     for scope, sample in samples.items():
-        stats[scope] = compute(sample, season=season)
-    overall = stats['overall']
+        # Fixed batting-side hitters often have identical hand/matchup samples.
+        # Reuse computation only for the exact same ordered physical rows.
+        identity = tuple(id(row) for row in sample)
+        if identity not in cache:
+            cache[identity] = compute(sample, season=season)
+        stats[scope] = cache[identity]
+    # Only the overall copy receives published/official scoring overlays.
+    overall = deepcopy(stats['overall'])
+    stats['overall'] = overall
     physical_pa = overall['counts']['pa']
     # Exactly the same season-only overlays as the dashboard.
     apply_full_season_credit(overall, rows, season, pid, fetch_scoring_row)
