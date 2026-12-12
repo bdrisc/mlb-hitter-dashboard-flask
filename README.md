@@ -46,17 +46,7 @@ Python, Flask, SQLAlchemy, SQLite, JavaScript, HTML/CSS, Gunicorn and Docker. Th
 
 The expanded production container passed a 512 MiB memory cap, with a 202.2 MiB observed peak and no OOM. Earlier hosted evidence applies to the previous 50-hitter release. This is not a hosted-load or exhaustive filter-combination certification, individual clip availability or a model refit.
 
-## Run the sealed release locally
-
-With Docker running, from this directory (PowerShell):
-
-```powershell
-docker build -f Dockerfile.public -t mlb-hitter-dashboard:staged .
-$env:SECRET_KEY = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-docker run --rm --memory 512m --memory-swap 512m -p 127.0.0.1:10000:10000 -e SECRET_KEY mlb-hitter-dashboard:staged
-```
-
-Open `http://127.0.0.1:10000/hitter-dashboard`. Stop with Ctrl+C. Never commit secrets. The full local database is not part of this candidate. Source tests and tools are included for review; some need local-only source files or reports not distributed here.
+The full local database is not part of this public release candidate. Source tests and tools are included for review; some need local-only source files or reports not distributed here. Never commit secrets.
 
 ## Methodology and sources
 
