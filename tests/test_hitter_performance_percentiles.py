@@ -125,3 +125,13 @@ def test_observed_hand_matchups_include_switch_hitters_without_mixing_sides():
     assert scope_key(validate_filters(season=2026, pitcher_hand='L', batter_side='R')) == 'match:R:L'
     assert qualification_base('side:L') == 'overall'
     assert qualification_base('count:ahead|family:Offspeed') == 'overall'
+
+
+
+def test_count_groups_preserve_full_counts_only_in_two_strikes():
+    from app.services.phase3_analysis import COUNT_GROUPS
+    assert '3-2' in COUNT_GROUPS['two_strikes'].split(',')
+    assert all('3-2' not in COUNT_GROUPS[g].split(',') for g in ('ahead', 'behind', 'even'))
+    counts = {f'{b}-{s}': 10 for b in range(4) for s in range(3)}
+    assert sum(counts[c] for g in ('ahead', 'behind', 'even')
+               for c in COUNT_GROUPS[g].split(',')) + counts['3-2'] == sum(counts.values())

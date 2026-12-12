@@ -11,7 +11,7 @@ from app import create_app
 from app.extensions import db
 from app.models import Game, HitterSeason, Pitch, Player
 from app.services.competitive_swings import annotate_competitive
-from app.services.hitter_stats import compute
+from app.services.hitter_stats import OFFICIAL_PA_EVENTS, compute
 from app.services.performance_percentiles import (
     BASE_SCOPES, COVERAGE, FAMILIES, HIGH, LOW, METRICS, SCOPES, SCHEMA, QUALIFICATION,
     full_threshold, metric_values, qualification_base, reference_path, split_threshold, validate_reference,
@@ -113,6 +113,7 @@ def build_season(season, source_hash):
     players, teams = season_inventory(season)
     inventory = defaultdict(list)
     scope_pa = Counter()
+    count_pa = Counter({f'{b}-{s}': 0 for b in range(4) for s in range(3)})
     total_physical_pa = 0
     counted = 0
     for i, (pid, _) in enumerate(players, 1):
@@ -127,6 +128,8 @@ def build_season(season, source_hash):
         team_games = max(teams[club] for club in clubs)
         stats, physical_pa = sample_stats(rows, season, pid)
         total_physical_pa += physical_pa
+        count_pa.update(f"{r.get('balls')}-{r.get('strikes')}" for r in rows
+                        if (r.get('events') or '').lower() in OFFICIAL_PA_EVENTS)
         if stats['overall']['counts']['pitches'] != len(rows):
             raise ValueError(f'Physical pitch mismatch for {pid}')
         for scope, sample in stats.items():
@@ -168,6 +171,7 @@ def build_season(season, source_hash):
                           'metrics': {k: sorted(v) for k, v in distributions.items()}}
     data = {'schema': SCHEMA, 'qualification': QUALIFICATION, 'season': season,
             'coverage': list(COVERAGE[season]), 'physical_pa': total_physical_pa,
+            'count_pa': dict(count_pa),
             'source_sha256': source_hash, 'cohorts': cohorts}
     validate_reference(data, season)
     if not all(len(cohorts['overall']['metrics'][k]) >= 20 for k in HIGH | LOW):

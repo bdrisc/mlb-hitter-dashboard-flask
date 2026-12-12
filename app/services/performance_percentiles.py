@@ -181,8 +181,15 @@ def validate_reference(data, season):
             raise ValueError('Handedness-matchup PA totals do not reconcile')
     if sum(cohorts['venue:' + venue]['pa_share'][0] for venue in ('home', 'away')) != total_pa:
         raise ValueError('Venue PA totals do not reconcile')
-    if sum(cohorts['count:' + group]['pa_share'][0] for group in ('ahead', 'behind', 'even')) != total_pa:
-        raise ValueError('Count group PA totals do not reconcile')
+    count_pa = data['count_pa']
+    all_counts = {f'{b}-{s}' for b in range(4) for s in range(3)}
+    if (set(count_pa) != all_counts
+            or any(type(n) is not int or n < 0 for n in count_pa.values())
+            or sum(count_pa.values()) != total_pa):
+        raise ValueError('Individual-count PA totals do not reconcile')
+    for group, counts in COUNT_GROUPS.items():
+        if cohorts['count:' + group]['pa_share'][0] != sum(count_pa[c] for c in counts.split(',')):
+            raise ValueError('Count group PA totals do not reconcile')
     for scope, cohort in cohorts.items():
         members, metrics = cohort['members'], cohort['metrics']
         share = cohort['pa_share']
