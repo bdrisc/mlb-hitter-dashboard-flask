@@ -4,6 +4,12 @@
   const fmt = n => Number(n || 0).toLocaleString('en-US');
   let selectedId = null, roster = [], lastAnalysis = null, requestId = 0, controller = null;
   let searchTimer = null;
+  const countGroups = {
+    '1-0,2-0,2-1,3-0,3-1':'Hitter Ahead',
+    '0-1,0-2,1-2':'Hitter Behind',
+    '0-0,1-1,2-2':'Even Count',
+    '0-2,1-2,2-2,3-2':'Two Strikes',
+  };
   const spec = {
     overall: [
       ['avg','AVG','ratio'],['obp','OBP','ratio'],['slg','SLG','ratio'],
@@ -51,7 +57,22 @@
     if(foot)el.title=foot;
     return el;
   }
-  function metricCard(label,measure,kind){
+  function applyPercentile(el,rank,showLabel){
+    if(!rank || !Number.isFinite(rank.percentile))return;
+    const p=Math.round(rank.percentile);
+    const color=p<20?'#c5d9f4':p<40?'#e4edf9':p<60?'#f5f6f7':p<80?'#fbe9e8':p<95?'#f6d1d0':'#efb0ae';
+    el.style.backgroundColor=color;
+    const suffix=p%100>=11&&p%100<=13?'th':({1:'st',2:'nd',3:'rd'}[p%10]||'th');
+    const label=p+suffix+' percentile';
+    const context=label+' · '+rank.peer_count+' qualified MLB hitters · '+rank.pa+' PA (min '+rank.minimum_pa+') · '+rank.scope;
+    el.title=[el.title,context].filter(Boolean).join(' · ');
+    if(showLabel){
+      const caption=document.createElement('span');caption.className='metric-percentile';caption.textContent=label;
+      el.append(caption);
+      el.setAttribute('aria-label',[el.getAttribute('aria-label'),context].filter(Boolean).join('. '));
+    }
+  }
+  function metricCard(label,measure,kind,rank){
     let footer='';
     if(measure?.denominator!=null){
       if(measure.numerator!=null){
@@ -64,11 +85,12 @@
     el.tabIndex=0;
     el.setAttribute('aria-label',`${label}: ${format(measure?.value,kind)}. ${el.title}`);
     if(measure?.status && measure.status!=='incomplete_source')el.dataset.quality=measure.status;
+    applyPercentile(el,rank,true);
     return el;
   }
-  function fillCards(id,values,fields){
+  function fillCards(id,values,fields,ranks={}){
     const container=$(id); container.replaceChildren();
-    for(const [k,label,kind] of fields)container.append(metricCard(label,values?.[k],kind));
+    for(const [k,label,kind] of fields)container.append(metricCard(label,values?.[k],kind,ranks[k]));
   }
   function drawCoverage(coverage){
     $('data-badge').textContent=fmt(coverage.pitch_count)+' Pitch Events';
@@ -99,7 +121,7 @@
     const labels=[];
     if($('pitcher-hand').value)labels.push(`vs ${$('pitcher-hand').value}HP`);
     if($('batter-side').value)labels.push(`bats ${$('batter-side').value}`);
-    if($('count').value)labels.push(`${$('count').value} before pitch`);
+    if($('count').value)labels.push(countGroups[$('count').value] || `${$('count').value} before pitch`);
     if($('zones').value)labels.push(`zones ${$('zones').value}`);
     if($('team').value)labels.push(`team ${$('team').value}`);
     if($('opponent').value)labels.push(`opponent ${$('opponent').value}`);
@@ -131,21 +153,21 @@
     }
   }
   function fillOverview(data){
-    const s=data.stats,c=s.counts;
+    const s=data.stats,c=s.counts,ranks=data.percentiles||{};
     const overview=$('overall-counts');overview.replaceChildren();
     const rates=$('overall-rates');rates.replaceChildren();
     for(const [name,n] of [['PA',c.pa],['AB',c.ab],['H',c.h],['HR',c.hr],
        ['2B',c.double],['3B',c.triple],['BB',c.bb],['SO',c.so]]){
       overview.append(makeCard(name,fmt(n),s.official_batting_credit?.note || (data.is_full_season?'Official batting outcomes':'Actual terminal-batter outcomes in selected pitches')));
     }
-    for(const [key,label,kind] of spec.overall)rates.append(metricCard(label,s.traditional?.[key],kind));
-    fillCards('discipline-stats',s.discipline,spec.discipline);
+    for(const [key,label,kind] of spec.overall)rates.append(metricCard(label,s.traditional?.[key],kind,['iso','woba_fg_weights','bb_pct','k_pct'].includes(key)?ranks[key]:null));
+    fillCards('discipline-stats',s.discipline,spec.discipline,ranks);
     appendModelScores(data.phase7_scores);
-    fillCards('contact-stats',s.contact_quality,spec.contact_quality);
-    fillCards('expected-stats',s.expected,spec.expected);
-    fillCards('batted-stats',s.batted_ball,spec.batted_ball);
+    fillCards('contact-stats',s.contact_quality,spec.contact_quality,ranks);
+    fillCards('expected-stats',s.expected,spec.expected,ranks);
+    fillCards('batted-stats',s.batted_ball,spec.batted_ball,ranks);
     const published=s.published_bat_tracking;
-    fillCards('bat-stats',published?.status==='published_full_season'?published.metrics:s.bat_tracking,spec.bat_tracking);
+    fillCards('bat-stats',published?.status==='published_full_season'?published.metrics:s.bat_tracking,spec.bat_tracking,ranks);
 
   }
   function tableMetric(cell,metric,kind){
@@ -174,17 +196,17 @@
       tr.setAttribute('aria-label',`Focus on ${group.label}`);
       if(data.selected_bucket===group.key)tr.classList.add('selected');
       const addText=(text,title)=>{const td=document.createElement('td');td.textContent=text;if(title)td.title=title;tr.append(td);};
-      const addMetric=(val,kind)=>{const td=document.createElement('td');tableMetric(td,val,kind);tr.append(td);};
+      const addMetric=(val,kind,key)=>{const td=document.createElement('td');tableMetric(td,val,kind);if(data.group_by==='families')applyPercentile(td,group.percentiles?.[key],false);tr.append(td);};
       addText(group.label,'Select this row to focus the report');
       addText(fmt(group.pitches),`${fmt(group.tracked_pitches)} tracked pitches`);
       addText(format(group.avg_velocity,'one'),`${fmt(group.measured_velocity_pitches)} of ${fmt(group.pitches)} pitches with valid velocity`);
       addText(group.share_pct==null?'—':group.share_pct.toFixed(1)+'%');
       addText(fmt(group.pa_ended),'Terminal plate appearances assigned to the actual batter in this pitch group; official season batting credit can differ on two-strike substitutions');
       addMetric(group.traditional?.avg,'ratio');addMetric(group.traditional?.slg,'ratio');
-      addMetric(group.expected?.xwoba,'ratio');addMetric(group.discipline?.swing_pct,'pct');
-      addMetric(group.discipline?.chase_pct,'pct');addMetric(group.discipline?.whiff_pct,'pct');
-      addMetric(group.contact_quality?.hard_hit_pct,'pct');addMetric(group.contact_quality?.barrel_pct,'pct');
-      addMetric(group.contact_quality?.avg_ev,'one');
+      addMetric(group.expected?.xwoba,'ratio','xwoba');addMetric(group.discipline?.swing_pct,'pct');
+      addMetric(group.discipline?.chase_pct,'pct','chase_pct');addMetric(group.discipline?.whiff_pct,'pct','whiff_pct');
+      addMetric(group.contact_quality?.hard_hit_pct,'pct','hard_hit_pct');addMetric(group.contact_quality?.barrel_pct,'pct','barrel_pct');
+      addMetric(group.contact_quality?.avg_ev,'one','avg_ev');
       const focus=()=>{select.value=(select.value===group.key?'':group.key);loadProfile();};
       tr.addEventListener('click',focus);
       tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focus();}});
@@ -277,7 +299,7 @@
   function setCounts(values){
     const select=$('count');select.querySelectorAll('[data-multi-count]').forEach(o=>o.remove());
     const key=values.join(',');
-    if(values.length>1){const o=option(key,values.join(', '));o.dataset.multiCount='true';select.append(o);}
+    if(values.length>1 && !countGroups[key]){const o=option(key,values.join(', '));o.dataset.multiCount='true';select.append(o);}
     select.value=key;
   }
   function chartSelection(kind,key){
@@ -303,6 +325,9 @@
       const seasonAvailable=!requestedSeason || (years.seasons||[]).map(String).includes(requestedSeason);
       if(requestedSeason && seasonAvailable)year.value=requestedSeason;
       if(seasonAvailable && requestedId && /^[1-9][0-9]{0,9}$/.test(requestedId))selectedId=Number(requestedId);
+      const countOptions=document.createElement('optgroup');countOptions.label='Count Groups';
+      for(const [key,label] of Object.entries(countGroups))countOptions.append(option(key,label));
+      $('count').append(countOptions);
       for(let balls=0;balls<=3;balls++)for(let strikes=0;strikes<=2;strikes++)$('count').append(option(`${balls}-${strikes}`,`${balls}-${strikes}`));
       drawCoverage(coverage);await refreshHitters();
       const changeDates=()=>{
@@ -335,7 +360,7 @@
       });
       $('bucket').addEventListener('change',()=>{if(selectedId)loadProfile();});
       for(const id of ['pitcher-hand','batter-side','count','date-from','date-to','team','opponent','home-away'])$(id).addEventListener('change',()=>{
-        $('bucket').value='';if(id==='count' && !$('count').value.includes(','))setCounts($('count').value?[$('count').value]:[]);if(selectedId)loadProfile();
+        $('bucket').value='';if(id==='count')setCounts($('count').value.split(',').filter(Boolean));if(selectedId)loadProfile();
       });
       $('reset-filters').addEventListener('click',()=>{
         for(const id of ['pitcher-hand','batter-side','count','date-from','date-to','bucket','team','opponent','home-away','zones'])$(id).value='';

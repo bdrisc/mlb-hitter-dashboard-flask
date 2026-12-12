@@ -158,3 +158,19 @@
 #hitter-app .zone-selectors button[aria-pressed=true],#hitter-app .count-samples button[aria-pressed=true]{background:#d3ebed;border-color:#087983;color:#06515a;font-weight:700}
 #hitter-app .count-samples button span{display:block;border:0;background:transparent;color:inherit;padding:0}
 @media(max-width:480px){#hitter-app .zone-selectors{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+#hitter-app .stat .metric-percentile {font-size:.66rem;line-height:1.2;font-weight:600;color:var(--dark);margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* Slightly tighter vertical rhythm for performance metrics only.
+   Natural text wrapping still determines height on narrow screens. */
+#hitter-app #overview-section {padding-block:12px}
+#hitter-app #overview-section > .section-heading {margin-bottom:8px}
+#hitter-app #overview-section .report-overview-grid {row-gap:7px}
+#hitter-app #overview-section .overview-group {padding-block:7px}
+#hitter-app #overview-section .overview-group h3 {margin-bottom:5px}
+#hitter-app #overview-section .stat-grid {row-gap:5px}
+#hitter-app #overview-section .report-rates {margin-top:5px}
+#hitter-app #overview-section .stat {min-height:54px;padding-block:4px}
+#hitter-app #overview-section .stat small {min-height:1.5em}
+#hitter-app #overview-section .stat strong {margin-block:2px 0}
+#hitter-app #overview-section .metric-percentile {margin-top:1px}

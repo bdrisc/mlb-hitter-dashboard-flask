@@ -52,18 +52,24 @@ def get_stats(mlbam_id: int, season: int, pitcher_hand: str | None):
     return selected
 
 
-def get_phase3_analysis(mlbam_id: int, season: int, filters: dict):
-    """Read one hitter-season once; no changes to existing Phase 2 endpoints."""
-    from app.services.phase3_analysis import build_analysis
-    player=db.session.get(Player,mlbam_id)
-    if player is None or db.session.get(HitterSeason,(mlbam_id,season)) is None:
-        return None
+def analysis_rows(mlbam_id,season):
+    """Identical input rows for live analysis and offline league references."""
     extras=('pitch_name','pitch_family','release_speed','balls','strikes','inning_half')
     cols=[getattr(Pitch,field) for field in FIELDS + extras]+[Game.game_date,Game.home_team,Game.away_team]
     q=(select(*cols).join(Game,Game.game_pk==Pitch.game_pk)
         .where(Pitch.batter_id==mlbam_id,Game.season==season)
         .order_by(Pitch.game_pk,Pitch.at_bat_number,Pitch.pitch_number))
     rows=correct_rows([dict(r) for r in db.session.execute(q).mappings()],season)
+    return rows
+
+
+def get_phase3_analysis(mlbam_id: int, season: int, filters: dict):
+    """Read one hitter-season once; no changes to existing Phase 2 endpoints."""
+    from app.services.phase3_analysis import build_analysis
+    player=db.session.get(Player,mlbam_id)
+    if player is None or db.session.get(HitterSeason,(mlbam_id,season)) is None:
+        return None
+    rows=analysis_rows(mlbam_id,season)
     result=build_analysis(rows,season=season,filters=filters)
     if result['is_full_season']:
         apply_full_season_credit(result['stats'],rows,season,mlbam_id,fetch_scoring_row)
@@ -73,4 +79,5 @@ def get_phase3_analysis(mlbam_id: int, season: int, filters: dict):
     result['player']={'mlbam_id':mlbam_id,'name':player.player_name or f'MLB {mlbam_id}',
                       'bats':player.bats,'throws':player.throws}
     result['published_fangraphs']=read_season(mlbam_id,season,is_full_season=result['is_full_season'])
-    return result
+    from app.services.performance_percentiles import attach_percentiles, observed_batting_side
+    return attach_percentiles(result, mlbam_id, observed_batting_side(rows, filters))

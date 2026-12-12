@@ -19,7 +19,7 @@ def videos(mlbam_id):
     if outcome not in video_review.OUTCOMES:
         raise ValueError("Invalid video outcome")
     filters=validate_filters(season=year, **{key:request.args.get(key) for key in
-        ("pitcher_hand","batter_side","count","zones","date_from","date_to","group_by","bucket","team","opponent","home_away")})
+        ("pitcher_hand","batter_side","count","count_group","zones","date_from","date_to","group_by","bucket","team","opponent","home_away")})
     result=video_review.video_page(mlbam_id,year,filters,page,outcome)
     if result is None:
         return jsonify(error="hitter_season_not_found"),404

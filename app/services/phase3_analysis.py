@@ -18,6 +18,14 @@ from app.services.competitive_swings import annotate_competitive
 from app.services.pitch_families import PITCH_FAMILY_ORDER, pitch_family
 
 GROUP_MODES = ('families', 'types', 'velocity')
+# Counts before the pitch, from the hitter's perspective. Two strikes overlaps.
+COUNT_GROUPS = {
+    'ahead': '1-0,2-0,2-1,3-0,3-1',
+    'behind': '0-1,0-2,1-2',
+    'even': '0-0,1-1,2-2',
+    'two_strikes': '0-2,1-2,2-2,3-2',
+}
+
 VELOCITY_BANDS = (
     ('lt80', 'Under 80 mph'), ('80_84', '80–84.9 mph'),
     ('85_89', '85–89.9 mph'), ('90_94', '90–94.9 mph'),
@@ -73,7 +81,7 @@ def _filter_set(value, allowed, name):
 
 def validate_filters(*, season, pitcher_hand=None, batter_side=None, count=None,
                      date_from=None, date_to=None, group_by='families', bucket=None, zones=None,
-                     team=None, opponent=None, home_away=None):
+                     team=None, opponent=None, home_away=None, count_group=None):
     """Canonical coercion and validation, shared by Flask and pure unit tests."""
     if season not in (2025, 2026):
         raise ValueError('Only audited 2025 and 2026 seasons are available')
@@ -91,6 +99,12 @@ def validate_filters(*, season, pitcher_hand=None, batter_side=None, count=None,
     home_away=(home_away or '').strip().lower() or None
     if home_away not in (None,'home','away'):
         raise ValueError('home_away must be home or away')
+    if count_group:
+        if count_group not in COUNT_GROUPS:
+            raise ValueError('count_group must be ahead, behind, even or two_strikes')
+        if count:
+            raise ValueError('count_group cannot be combined with individual counts')
+        count=COUNT_GROUPS[count_group]
     count=_filter_set(count, tuple(f'{b}-{s}' for b in range(4) for s in range(3)), 'count')
     zones=_filter_set(zones, tuple(str(i) for i in (*range(1,10),11,12,13,14)), 'zones')
     group_by=(group_by or 'families').strip().lower()
