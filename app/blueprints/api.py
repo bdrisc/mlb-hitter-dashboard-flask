@@ -110,7 +110,7 @@ def hitter_phase3_analysis(mlbam_id: int):
         season=year,
         pitcher_hand=request.args.get('pitcher_hand'),
         batter_side=request.args.get('batter_side'),
-        count=request.args.get('count'),zones=request.args.get('zones'),
+        count=request.args.get('count'),count_group=request.args.get('count_group'),zones=request.args.get('zones'),
         date_from=request.args.get('date_from'),
         date_to=request.args.get('date_to'),
         group_by=request.args.get('group_by','families'),
@@ -138,7 +138,7 @@ def hitter_phase4_visuals(mlbam_id: int):
         season=year,
         pitcher_hand=request.args.get('pitcher_hand'),
         batter_side=request.args.get('batter_side'),
-        count=request.args.get('count'),zones=request.args.get('zones'),
+        count=request.args.get('count'),count_group=request.args.get('count_group'),zones=request.args.get('zones'),
         date_from=request.args.get('date_from'),
         date_to=request.args.get('date_to'),
         group_by=request.args.get('group_by','families'),
@@ -163,7 +163,7 @@ def hitter_phase5_swing_mechanics(mlbam_id: int):
     from app.services.phase5_queries import get_phase5_mechanics
     params=validate_filters(
         season=year,pitcher_hand=request.args.get('pitcher_hand'),
-        batter_side=request.args.get('batter_side'),count=request.args.get('count'),zones=request.args.get('zones'),
+        batter_side=request.args.get('batter_side'),count=request.args.get('count'),count_group=request.args.get('count_group'),zones=request.args.get('zones'),
         date_from=request.args.get('date_from'),date_to=request.args.get('date_to'),
         group_by=request.args.get('group_by','families'),bucket=request.args.get('bucket'),
         team=request.args.get('team'),opponent=request.args.get('opponent'),
@@ -204,7 +204,7 @@ def hitter_phase7_discipline(mlbam_id: int):
     from app.services.phase7_queries import get_phase7_discipline
     params=validate_filters(
         season=year,pitcher_hand=request.args.get('pitcher_hand'),
-        batter_side=request.args.get('batter_side'),count=request.args.get('count'),zones=request.args.get('zones'),
+        batter_side=request.args.get('batter_side'),count=request.args.get('count'),count_group=request.args.get('count_group'),zones=request.args.get('zones'),
         date_from=request.args.get('date_from'),date_to=request.args.get('date_to'),
         group_by=request.args.get('group_by','families'),bucket=request.args.get('bucket'),
         team=request.args.get('team'),opponent=request.args.get('opponent'),

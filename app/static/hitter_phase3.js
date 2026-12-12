@@ -4,6 +4,12 @@
   const fmt = n => Number(n || 0).toLocaleString('en-US');
   let selectedId = null, roster = [], lastAnalysis = null, requestId = 0, controller = null;
   let searchTimer = null;
+  const countGroups = {
+    '1-0,2-0,2-1,3-0,3-1':'Hitter Ahead',
+    '0-1,0-2,1-2':'Hitter Behind',
+    '0-0,1-1,2-2':'Even Count',
+    '0-2,1-2,2-2,3-2':'Two Strikes',
+  };
   const spec = {
     overall: [
       ['avg','AVG','ratio'],['obp','OBP','ratio'],['slg','SLG','ratio'],
@@ -99,7 +105,7 @@
     const labels=[];
     if($('pitcher-hand').value)labels.push(`vs ${$('pitcher-hand').value}HP`);
     if($('batter-side').value)labels.push(`bats ${$('batter-side').value}`);
-    if($('count').value)labels.push(`${$('count').value} before pitch`);
+    if($('count').value)labels.push(countGroups[$('count').value] || `${$('count').value} before pitch`);
     if($('zones').value)labels.push(`zones ${$('zones').value}`);
     if($('team').value)labels.push(`team ${$('team').value}`);
     if($('opponent').value)labels.push(`opponent ${$('opponent').value}`);
@@ -277,7 +283,7 @@
   function setCounts(values){
     const select=$('count');select.querySelectorAll('[data-multi-count]').forEach(o=>o.remove());
     const key=values.join(',');
-    if(values.length>1){const o=option(key,values.join(', '));o.dataset.multiCount='true';select.append(o);}
+    if(values.length>1 && !countGroups[key]){const o=option(key,values.join(', '));o.dataset.multiCount='true';select.append(o);}
     select.value=key;
   }
   function chartSelection(kind,key){
@@ -303,6 +309,9 @@
       const seasonAvailable=!requestedSeason || (years.seasons||[]).map(String).includes(requestedSeason);
       if(requestedSeason && seasonAvailable)year.value=requestedSeason;
       if(seasonAvailable && requestedId && /^[1-9][0-9]{0,9}$/.test(requestedId))selectedId=Number(requestedId);
+      const countOptions=document.createElement('optgroup');countOptions.label='Count Groups';
+      for(const [key,label] of Object.entries(countGroups))countOptions.append(option(key,label));
+      $('count').append(countOptions);
       for(let balls=0;balls<=3;balls++)for(let strikes=0;strikes<=2;strikes++)$('count').append(option(`${balls}-${strikes}`,`${balls}-${strikes}`));
       drawCoverage(coverage);await refreshHitters();
       const changeDates=()=>{
@@ -335,7 +344,7 @@
       });
       $('bucket').addEventListener('change',()=>{if(selectedId)loadProfile();});
       for(const id of ['pitcher-hand','batter-side','count','date-from','date-to','team','opponent','home-away'])$(id).addEventListener('change',()=>{
-        $('bucket').value='';if(id==='count' && !$('count').value.includes(','))setCounts($('count').value?[$('count').value]:[]);if(selectedId)loadProfile();
+        $('bucket').value='';if(id==='count')setCounts($('count').value.split(',').filter(Boolean));if(selectedId)loadProfile();
       });
       $('reset-filters').addEventListener('click',()=>{
         for(const id of ['pitcher-hand','batter-side','count','date-from','date-to','bucket','team','opponent','home-away','zones'])$(id).value='';

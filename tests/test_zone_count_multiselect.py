@@ -70,7 +70,7 @@ def test_multi_select_flask_endpoint_parity(app,client):
         r=client.get(f'/api/v1/hitters/592450/{name}?season=2026'+suffix)
         assert r.status_code==200,r.json
         return r.json
-    for suffix,expected in [('&zones=1,5&count=0-0,1-0',2),('&zones=1',2),
+    for suffix,expected in [('&zones=1,5&count=0-0,1-0',2),('&zones=1',2),('&count_group=ahead',3),('&count_group=even',2),
                             ('&count=0-0,1-0',4),('&zones=1,5&count=0-0,1-0&group_by=types&bucket=SL',1),
                             ('&zones=5&group_by=types&bucket=FF',0)]:
         a=call('analysis',suffix);v=call('visuals',suffix);m=call('swing-mechanics',suffix);q=call('decision-quality',suffix)
@@ -84,3 +84,28 @@ def test_multi_select_flask_endpoint_parity(app,client):
     a=call('analysis','&zones=5&count=1-0')
     assert a['stats']['counts']['pa']==1 and a['stats']['counts']['h']==1
     assert client.get('/api/v1/hitters/592450/analysis?season=2026&zones=10').status_code==400
+
+
+
+@pytest.mark.parametrize('group,counts', [
+    ('ahead','1-0,2-0,2-1,3-0,3-1'),
+    ('behind','0-1,0-2,1-2'),
+    ('even','0-0,1-1,2-2'),
+    ('two_strikes','0-2,1-2,2-2,3-2'),
+])
+def test_hitter_count_groups(group, counts):
+    selected=validate_filters(season=2026,count_group=group)
+    assert selected==validate_filters(season=2026,count=counts)
+    for balls in range(4):
+        for strikes in range(3):
+            row={'balls':balls,'strikes':strikes}
+            assert _selected(row,selected)==(f'{balls}-{strikes}' in counts.split(','))
+    with pytest.raises(ValueError):
+        validate_filters(season=2026,count_group=group,count='0-0')
+    assert not full_scope(selected)
+    assert not model_scope_allowed(selected)
+
+
+def test_invalid_count_group():
+    with pytest.raises(ValueError):
+        validate_filters(season=2026,count_group='unknown')
