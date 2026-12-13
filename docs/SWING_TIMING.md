@@ -13,4 +13,22 @@ Research inspiration: [Eric Niesen, The Anatomy of a Foul Ball](https://ericnies
 
 ## Refresh contract
 
-Refresh and validate the full private source/cache first (schema 6). Prepare and seal the existing top-100 snapshot using the repository's snapshot tools. In a clean candidate, run `tools/export_swing_timing.py --private-root <private> --snapshot <candidate>/public_release_verified`. Run `tools/verify_public_swing_timing.py` in private mode and public mode with the same snapshot and a temporary evidence path outside the repositories. The production factory refuses missing or mismatched timing seals. Never build peer references from the public cohort, copy the full private cache into the repository, or refresh data at hosted request/startup time. The existing snapshot builder's audited coverage constants and season policy must be reviewed for a new season/source revision.
+The 2026 public snapshot is frozen. There is no hosted database or recurring source acquisition job for this dashboard. When a new full private source revision is approved, prepare and seal the base top-100 snapshot using the existing snapshot tooling first. Then run the following from the current public repository checkout using the private project's Python environment:
+
+```powershell
+$private = "$HOME\Downloads\mlb-hitter-dashboard-flask-phase1-cache-ready\mlb-hitter-dashboard-flask"
+$builder = "$HOME\Downloads\PrivateSwingTimingReviewV26\swing_timing_v2_6"
+& "$private\.venv\Scripts\python.exe" -m tools.refresh_public_swing_timing `
+    --private-root $private `
+    --snapshot "PATH_TO_NEW_BASE_SEALED_SNAPSHOT" `
+    --output "PATH_TO_NEW_TIMING_ENABLED_SNAPSHOT" `
+    --builder-package $builder
+```
+
+The refresh command does not mutate the input snapshot, reuse stale references, publish, or deploy. It checks private cache freshness, rebuilds and independently verifies it only when necessary, exports only the public cohort, and reruns exact private/public API parity. A new output directory appears only after the parity seal succeeds. The existing release candidate staging process should consume that directory as its sealed snapshot. Explicitly stage only the approved public sidecar and seals; keep private source/cache and temporary API evidence out of Git. Review the existing snapshot builder's audited coverage constants, ranking policy and season scope before a new season or source revision. This is a repeatable data-refresh stage, not a new ingestion scheduler.
+
+The production factory refuses missing or mismatched timing seals. Never build peer references from the public cohort, copy the full private cache into the repository, or refresh data at hosted request/startup time.
+
+## Hosted verification
+
+`python -m tools.audit_hosted_swing_timing --output hosted-timing/report.json` compares every public full-season profile and sampled filtered/grouped requests with the sealed production snapshot, checks HTML integration and verifies that private/out-of-scope routes remain inaccessible. Run the manual **Hosted swing timing verification** GitHub workflow after a new release goes live; it does not deploy, modify production data, or run on a recurring schedule. The initial workflow runs once when introduced on main.
