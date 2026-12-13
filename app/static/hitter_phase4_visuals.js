@@ -4,6 +4,8 @@
   const $=id=>document.getElementById(id);
   const palette={ink:'#2f4351',grid:'#dce4e8',teal:'#14888c',blue:'#3572a5',orange:'#e09b40',red:'#b14b55',gray:'#9aa9b4',green:'#318667'};
   let last=null;
+  /* private timing v2.6 */
+  let timingCells=null;
   const fmt=n=>Number(n||0).toLocaleString('en-US');
   const pct=n=>n==null?'—':(n*100).toFixed(1)+'%';
   const n1=n=>n==null?'—':Number(n).toFixed(1);
@@ -49,7 +51,7 @@
     line(g,[[px(125),py(202)],[px(106),py(184)],[px(125),py(167)],[px(144),py(184)],[px(125),py(202)]],palette.gray);
     if(!points.length){noData(g,w,h);return;}
     for(const p of points)dot(g,px(p.x),py(p.y),points.length>600?2.4:3.6,resultColor(p.event),.58);
-    label(g,'3B line',px(27),py(135),palette.gray);label(g,'1B line',px(195)+7,py(135)+5,palette.gray,'left');
+    label(g,'3B Line',px(27),py(135),palette.gray);label(g,'1B Line',px(195)+7,py(135)+5,palette.gray,'left');
     const legendX=Math.max(8,(w-160)/2);label(g,'Hits',legendX,14,palette.teal);label(g,'HR',legendX+49,14,palette.orange);label(g,'Other BBE',legendX+91,14,palette.blue);
   }
   function axes(g,w,h,xLo,xHi,yLo,yHi,xTicks,yTicks){
@@ -92,6 +94,7 @@
   function location(d){
     const c=canvas('chart-location');if(!c)return;const {g,w,h}=c;
     const zone=d.location?.zone_grid,selected=$('location-metric')?.value||'density';
+    const timing=selected.startsWith('timing_'),timingKey=selected.slice(7);
     const legend=$('location-comparison-legend');
     if(legend){legend.hidden=selected==='density';legend.textContent=selected==='whiff'?'Blue: higher whiff rate · Red: lower whiff rate · White: league average':selected==='swing'?'Blue: lower swing rate · Red: higher swing rate · White: league average':'';}
     const canvasEl=$('chart-location');canvasEl.onmousemove=null;
@@ -104,7 +107,8 @@
     const innerW=Math.min(w*.47,(h-45)*.64/aspect),innerH=innerW*aspect;
     const outerW=Math.min(w-36,innerW*1.82),outerH=Math.min(h-37,innerH*1.68);
     const cx=w/2,cy=(h-15)/2,ox=cx-outerW/2,oy=cy-outerH/2,ix=cx-innerW/2,iy=cy-innerH/2;
-    const metric=c=>selected==='density'?c.pitches:selected==='whiff'?(c.swings?c.whiffs/c.swings:null):(c.pitches?c.swings/c.pitches:null);
+    const metric=c=>timing?(timingCells?.[c.zone]?.[timingKey]??null):selected==='density'?c.pitches:selected==='whiff'?(c.swings?c.whiffs/c.swings:null):(c.pitches?c.swings/c.pitches:null);
+    /* private timing v2.7 */ if(legend&&$('pst-toggle')){legend.hidden=true;legend.textContent='';}
     const vals=zone.cells.map(metric).filter(v=>v!=null);const max=Math.max(1,...vals);
     const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')';
     const hoverRegions=[];
@@ -114,12 +118,15 @@
       // are the hitter's actual rates, not deltas or league values.
       const delta=cmp?.delta;
       const score=delta==null?null:Math.max(-1,Math.min(1,(selected==='whiff'?-delta:delta)/.15));
-      const f=selected==='density'?(v==null?null:v/max):score==null?null:(score+1)/2;
+      const timingScore=v==null?null:Math.max(-1,Math.min(1,timingKey==='depth'?(v-30)/20:v/6));
+      const f=timing?(timingScore==null?null:(timingScore+1)/2):selected==='density'?(v==null?null:v/max):score==null?null:(score+1)/2;
       const color=f==null?'#eef1f4':selected==='density'&&v===0?'#ffffff':f<.5?mix([96,137,190],[248,250,252],f*2):mix([248,250,252],[201,83,89],(f-.5)*2);
       g.fillStyle=color;g.fillRect(x,y,cw,ch);g.strokeStyle='#aab8c0';g.lineWidth=.85;g.strokeRect(x,y,cw,ch);
-      const text=v==null?'—':selected==='density'?fmt(v):pct(v);
+      const tc=timingCells?.[c.zone],tn=tc?.[timingKey==='depth'?'tracked':timingKey==='fair_delta'?'fair_adjusted_n':timingKey==='foul_delta'?'foul_adjusted_n':'adjusted_n']??0;
+      const text=v==null?'—':timing?((timingKey!=='depth'&&v>0?'+':'')+Number(v).toFixed(1).replace(/^-/,'−')+'″'):selected==='density'?fmt(v):pct(v);
       g.font=`600 ${w<360?11:13}px Inter,system-ui,sans-serif`;label(g,text,tx,ty+4,palette.ink,'center');
-      const detail=selected==='density'?`${fmt(c.pitches)} pitches`:`Hitter ${pct(v)} · League ${pct(cmp?.league_rate)}${delta==null?' · Comparison unavailable':` · ${delta>=0?'+':''}${(delta*100).toFixed(1)} pp`}`;
+      if(timing){g.font='10px Inter,system-ui,sans-serif';label(g,`n=${tn}`,tx,ty+17,palette.ink,'center');}
+      const detail=timing?`${text} · n=${tn} · ${v==null?'Insufficient sample or unavailable (minimum 20)':timingKey==='depth'?'Blue: deeper · Red: farther forward · neutral at 30 inches':'Blue: deeper · Red: farther forward · neutral at zero reference difference'}`:selected==='density'?`${fmt(c.pitches)} pitches`:`Hitter ${pct(v)} · League ${pct(cmp?.league_rate)}${delta==null?' · Comparison unavailable':` · ${delta>=0?'+':''}${(delta*100).toFixed(1)} pp`}`;
       hoverRegions.push({x,y,cw,ch,key:c.zone,detail:`Zone ${c.zone}: ${detail}`});
       if(active('zones',c.zone)){
         g.strokeStyle='#087983';g.lineWidth=3;g.strokeRect(x+2,y+2,cw-4,ch-4);
@@ -139,7 +146,7 @@
     const zoneButtons=$('zone-selectors');if(zoneButtons){
       zoneButtons.replaceChildren();for(const c of zone.cells){const b=document.createElement('button');b.type='button';b.textContent=String(c.zone);b.dataset.zone=String(c.zone);b.title=`Zone ${c.zone} · ${fmt(c.pitches)} tracked pitches`;b.setAttribute('aria-label',`Zone ${c.zone}`);b.setAttribute('aria-pressed',String(active('zones',c.zone)));b.onclick=()=>toggle('zones',c.zone);zoneButtons.append(b);}
     }
-    if($('zone-selection-status'))$('zone-selection-status').textContent=$('zones')?.value?`Selected zones: ${$('zones').value}`:'All zones';
+    if($('zone-selection-status'))$('zone-selection-status').textContent=$('zones')?.value?`Selected Zones: ${$('zones').value}`:'All Zones';
     g.font='11px Inter,system-ui,sans-serif';label(g,'Catcher’s View',w/2,h-5,palette.gray,'center');
     $('chart-location').title=`${fmt(zone.located_with_zone)} pitches · ${zone.plane}-of-plate · 17-inch plate width · stored Statcast zone codes · ${zone.display_height_fallback?'representative display height':'median recorded height'}`;
   }
@@ -161,7 +168,7 @@
     label(g,'Whiff%',w-15,12,palette.orange,'right');
     const el=$('chart-count');el.onclick=e=>{const r=hitRegion(e,el,w,h,regions);if(r)toggle('count',r.key);};el.onmousemove=e=>{const r=hitRegion(e,el,w,h,regions);el.style.cursor=r?'pointer':'default';el.title=r?`${r.key} · Click to toggle`:'';};
     const sizes=$('count-samples');if(sizes){sizes.replaceChildren();for(const b of bins){const tile=document.createElement('button');tile.type='button';tile.dataset.count=b.count;tile.setAttribute('aria-pressed',String(active('count',b.count)));const span=document.createElement('span');span.textContent=`${b.count}: ${fmt(b.tracked)}`;tile.append(span);tile.title=`${fmt(b.tracked)} tracked pitches · ${fmt(b.swings)} swings · Click to toggle`;tile.onclick=()=>toggle('count',b.count);sizes.append(tile);}}
-    if($('count-selection-status'))$('count-selection-status').textContent=$('count')?.value?`Selected counts: ${$('count').value}`:'All counts';
+    if($('count-selection-status'))$('count-selection-status').textContent=$('count')?.value?`Selected Counts: ${$('count').value}`:'All Counts';
   }
   function render(d){
     last=d;
@@ -174,5 +181,5 @@
   let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(last)render(last);},130);});
   $('clear-zones')?.addEventListener('click',()=>toggle('zones',null));
   $('clear-counts')?.addEventListener('click',()=>toggle('count',null));
-  window.HitterPhase4={render,loading,error,refreshSelection(){if(last){location(last);count(last);}}};
+  window.HitterPhase4={render,loading,error,setTiming(cells){timingCells=cells;if(last)location(last);if(cells===null)last=null;},refreshSelection(){if(last){location(last);count(last);}}};
 })();

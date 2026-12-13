@@ -1,0 +1,120 @@
+#hitter-app #private-swing-timing [hidden]{display:none!important}
+#hitter-app #private-swing-timing .section-heading{align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#hitter-app #private-swing-timing .pst-scope{margin:0 0 4px}
+#hitter-app #private-swing-timing #pst-status{margin:4px 0 12px;font-variant-numeric:tabular-nums}
+#hitter-app #private-swing-timing .pst-section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#hitter-app #private-swing-timing .pst-section:first-child{padding-top:0;border:0;margin-top:10px}
+#hitter-app #private-swing-timing .pst-section>h3{margin:0 0 10px;font-size:.95rem;font-weight:800;color:#244b58}
+#hitter-app #private-swing-timing .pst-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+#hitter-app #private-swing-timing .pst-cards .stat{padding:10px;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;min-height:76px;background:var(--soft);border:1px solid var(--line)}
+#hitter-app #private-swing-timing .pst-cards .stat small{font-size:.7rem;line-height:1.3;letter-spacing:0}
+#hitter-app #private-swing-timing .pst-cards .stat strong{font-size:1.22rem;line-height:1.2;margin:5px 0 2px}
+#hitter-app #private-swing-timing .pst-cards .stat em{font-size:.68rem;color:var(--muted)}
+#hitter-app #private-swing-timing #pst-survival{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+#hitter-app #private-swing-timing .pst-distribution-panel{padding:12px;max-width:850px;margin:0 auto}
+#hitter-app #private-swing-timing .pst-distribution-panel h3{font-size:.85rem}
+#hitter-app #private-swing-timing .pst-dist svg,#hitter-app #private-swing-timing #pst-heat svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+#hitter-app #private-swing-timing .pst-chart-legend{display:flex;flex-wrap:wrap;gap:5px 18px;justify-content:center;font-size:.74rem;margin:6px 0 0}
+#hitter-app #private-swing-timing .pst-legend-item{display:inline-flex;align-items:center;gap:6px}
+#hitter-app #private-swing-timing .pst-legend-swatch{width:10px;height:10px;border-radius:2px;display:inline-block}
+#hitter-app #private-swing-timing .pst-table{font-variant-numeric:tabular-nums}
+#hitter-app #private-swing-timing .pst-table tbody tr{cursor:default}
+#hitter-app #private-swing-timing .pst-table tbody tr:hover{outline:none;background:var(--soft)}
+#hitter-app #private-swing-timing .pst-column-groups th{text-align:center;background:#e6eff1;color:#244b58;border-right:1px solid var(--line);font-size:.68rem}
+#hitter-app #private-swing-timing .pst-rare-row{color:var(--muted)}
+#hitter-app #private-swing-timing .pst-rare-row td:first-child{color:var(--muted)}
+#hitter-app #private-swing-timing .pst-positive{color:#a75f28}#hitter-app #private-swing-timing .pst-negative{color:#3572a5}
+#hitter-app #private-swing-timing .pst-location-panel{max-width:670px;margin:0 auto;padding:12px}
+#hitter-app #private-swing-timing .pst-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+#hitter-app #private-swing-timing .pst-controls select{min-height:34px;padding:5px 8px;font-size:.78rem}
+#hitter-app #private-swing-timing #pst-heat{max-width:530px;margin:0 auto}
+#hitter-app #private-swing-timing #pst-map-coverage{text-align:center;margin:6px 0 0}
+#hitter-app #private-swing-timing .pst-zone:focus-visible{outline:none}
+#hitter-app #private-swing-timing .pst-zone:focus-visible rect{stroke:#087983;stroke-width:2.5}
+@media(max-width:1050px){#hitter-app #private-swing-timing .pst-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#hitter-app #private-swing-timing .pst-cards,#hitter-app #private-swing-timing #pst-survival{grid-template-columns:repeat(2,minmax(0,1fr))}#hitter-app #private-swing-timing .pst-controls{grid-template-columns:1fr}#hitter-app #private-swing-timing .pst-location-panel{padding:8px}}
+#hitter-app #private-swing-timing #pst-legend{font-size:.72rem;line-height:1.45;text-align:center;margin:6px 0 2px;color:var(--muted)}
+
+/* V2.3: use the native two-column visualization grid, with full-width tables below. */
+#hitter-app #private-swing-timing .pst-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;margin:12px 0 0;gap:12px}
+#hitter-app #private-swing-timing .pst-chart-grid .phase4-chart-panel{width:100%;max-width:none;margin:0;display:flex;flex-direction:column;min-width:0}
+#hitter-app #private-swing-timing .pst-chart-grid .phase4-chart-panel h3{font-size:.95rem;margin:0 0 10px}
+#hitter-app #private-swing-timing .pst-distribution-panel .pst-dist{margin:auto 0}
+#hitter-app #private-swing-timing .pst-chart-legend{font-size:.79rem;margin:8px 0 0}
+#hitter-app #private-swing-timing .pst-legend-median{width:18px;height:0;border-top:2px dashed;display:inline-block}
+#hitter-app #private-swing-timing #pst-two td:nth-child(4){font-weight:700;color:var(--dark);background:#f4f7f8}
+#hitter-app #private-swing-timing .pst-table th[title]{cursor:help}
+@media(max-width:850px){#hitter-app #private-swing-timing .pst-chart-grid{grid-template-columns:1fr}}
+#hitter-app #private-swing-timing .pst-chart-grid > .phase4-chart-panel{align-self:stretch}
+#hitter-app #private-swing-timing #pst-heat{width:100%;max-width:460px}
+
+#hitter-app #private-swing-timing .pst-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#hitter-app #private-swing-timing .pst-overview-heading h3{margin:0;font-size:.95rem;color:#244b58}
+#hitter-app #private-swing-timing #pst-peer-label{font-size:.72rem;color:var(--muted)}
+#hitter-app #private-swing-timing .pst-cards .pst-peer{display:block;margin-top:4px;color:#36515f;font-weight:600}
+#hitter-app #private-swing-timing .pst-cards small[title]{cursor:help;text-decoration:underline dotted;text-underline-offset:2px}
+
+/* V2.5: compact spacing; retain readable heatmap and native responsive grid. */
+#hitter-app #private-swing-timing .pst-section{margin-top:12px;padding-top:10px}
+#hitter-app #private-swing-timing .pst-section:first-child{margin-top:5px;padding-top:0}
+#hitter-app #private-swing-timing .pst-section>h3{margin-bottom:7px}
+#hitter-app #private-swing-timing .pst-cards{margin:6px 0 8px;gap:7px}
+#hitter-app #private-swing-timing .pst-cards .stat{min-height:62px;padding:8px}
+#hitter-app #private-swing-timing .pst-cards .pst-peer{margin-top:2px}
+#hitter-app #private-swing-timing .pst-chart-grid{margin-top:8px;gap:10px}
+#hitter-app #private-swing-timing .pst-chart-grid .phase4-chart-panel{padding:9px}
+#hitter-app #private-swing-timing .pst-chart-grid .phase4-chart-panel h3{margin-bottom:6px}
+#hitter-app #private-swing-timing .pst-controls{margin-bottom:4px}
+#hitter-app #private-swing-timing .pst-table th,#hitter-app #private-swing-timing .pst-table td{padding-block:6px}
+#hitter-app #private-swing-timing #pst-survival{margin-top:8px}
+#hitter-app #private-swing-timing .report-scope{margin-block:5px}
+
+/* V2.6: one shallow distribution, compact table and cards, native location/table integration. */
+#hitter-app #private-swing-timing .pst-chart-grid{grid-template-columns:1fr;gap:0;margin-top:5px}
+#hitter-app #private-swing-timing .pst-chart-grid .pst-distribution-panel{max-width:none;padding:6px 12px}
+#hitter-app #private-swing-timing .pst-dist{max-width:900px;width:100%;margin:0 auto!important}
+#hitter-app #private-swing-timing .pst-dist svg{max-height:240px}
+#hitter-app #private-swing-timing .pst-section{margin-top:8px;padding-top:8px}
+#hitter-app #private-swing-timing .pst-cards{margin:4px 0 6px}
+#hitter-app #private-swing-timing #pst-survival{margin:6px 0 0}
+#hitter-app #pitch-performance-rows td[data-pst-field]{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* V2.8 report typography and alignment */
+/* Scope to hitter report, not the embedded apps or the rest of the site. */
+#hitter-app .report-overview-grid h3,
+#hitter-app .phase4-chart-panel h3,
+#hitter-app .count-samples-label {text-align:center}
+#hitter-app .chart-toggle {justify-content:center;flex-wrap:wrap}
+#hitter-app .mode-tabs {justify-content:center;flex-wrap:wrap}
+#hitter-app .filter-panel .field > span {text-align:center}
+#hitter-app .filter-panel .field select {text-align:center;text-align-last:center}
+#hitter-app .filter-panel .field input[type="date"] {text-align:center}
+#hitter-app .filter-panel .report-player-picker input {text-align:left}
+#hitter-app .filter-panel .report-player-picker select {text-align:left;text-align-last:left}
+/* The numerical columns and their headers use the same alignment; row labels
+   and descriptive text stay left-aligned. Video table already uses centered cells. */
+#hitter-app #pitch-performance-section .performance-table th:not(:first-child),
+#hitter-app #pitch-performance-section .performance-table td:not(:first-child),
+#hitter-app #platoon-section .performance-table th:not(:first-child),
+#hitter-app #platoon-section .performance-table td:not(:first-child),
+#hitter-app #private-swing-timing .pst-table th:not(:first-child),
+#hitter-app #private-swing-timing .pst-table td:not(:first-child) {text-align:center;vertical-align:middle}
+#hitter-app #pitch-performance-section .performance-table th:first-child,
+#hitter-app #pitch-performance-section .performance-table td:first-child,
+#hitter-app #platoon-section .performance-table th:first-child,
+#hitter-app #platoon-section .performance-table td:first-child,
+#hitter-app #private-swing-timing .pst-table th:first-child,
+#hitter-app #private-swing-timing .pst-table td:first-child {text-align:left}
+#hitter-app #private-swing-timing .pst-cards .stat {align-items:center;justify-content:center;text-align:center}
+#hitter-app #private-swing-timing .pst-cards .stat small {min-height:2.4em;display:flex;align-items:center;justify-content:center;width:100%;text-align:center}
+#hitter-app #private-swing-timing .pst-cards .stat strong,
+#hitter-app #private-swing-timing .pst-cards .pst-peer {text-align:center}
+#hitter-app #private-swing-timing .pst-overview-heading {justify-content:center}
+#hitter-app #private-swing-timing .pst-section > h3 {text-align:center}
+#hitter-app #private-swing-timing #pst-status {text-align:center}
+#hitter-app #overview-section > .section-heading > h2:only-child,
+#hitter-app #visualizations-section > .section-heading > h2:only-child,
+#hitter-app #projection-lab-section > .section-heading > h2:only-child {width:100%;text-align:center}
+#hitter-app #pitch-video-section .pitch-video-eyebrow {text-transform:none}
+/* Preserve functional control layouts, visible focus rings and existing
+   breakpoint/scroll behavior. No global capitalization transform. */

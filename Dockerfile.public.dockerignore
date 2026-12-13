@@ -42,3 +42,8 @@
 # Aggregate full-league reference distributions; never raw league pitch data.
 !data/reference/hitter_performance_percentiles_2025.json
 !data/reference/hitter_performance_percentiles_2026.json
+
+# Sealed top-100 timing support only; no full private timing cache.
+!public_release_verified/swing_timing.sqlite3
+!public_release_verified/swing_timing_manifest.json
+!public_release_verified/swing_timing_parity.json

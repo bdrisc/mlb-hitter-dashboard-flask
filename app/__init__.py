@@ -44,6 +44,19 @@ def create_app(test_config: dict | None = None) -> Flask:
     from app.commands.hitter import hitter_cli
     app.register_blueprint(main)
     app.register_blueprint(api, url_prefix="/api/v1")
+    # The timing feature is available only for the sealed public cohort.
+    snapshot = app.extensions.get("public_hitter_snapshot")
+    has_timing = bool(snapshot and (snapshot["directory"] / "swing_timing_manifest.json").is_file())
+    require_timing = bool(snapshot and len(snapshot["manifest"]["cohort"]) == 100 and app.config["APP_ENV"] == "production")
+    app.config["PUBLIC_SWING_TIMING_ENABLED"] = has_timing or require_timing
+    if app.config["PUBLIC_SWING_TIMING_ENABLED"]:
+        from app.blueprints.public_swing_timing import bp as public_timing, load_support
+        app.extensions["public_swing_timing"] = load_support(
+            app.extensions["public_hitter_snapshot"],
+            require_seal=app.config["APP_ENV"] == "production",
+        )
+        app.register_blueprint(public_timing)
+
     app.cli.add_command(hitter_cli)
 
     @app.after_request
