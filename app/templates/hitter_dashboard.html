@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}MLB Hitter Dashboard | Hitter Performance{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='hitter-video.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='hitter_report_compact.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='hitter-video.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='hitter_report_compact.css') }}"> {% if config.PUBLIC_SWING_TIMING_ENABLED %}<link rel="stylesheet" href="{{ url_for('static',filename='private_swing_timing.css') }}">{% endif %}{% endblock %}
 {% block content %}
 <main class="dashboard-shell phase3-dashboard" id="hitter-app">
   <section class="dashboard-intro">
@@ -11,7 +11,7 @@
     <div class="section-heading compact-heading"><h2 id="filter-heading">Choose a Hitter and Sample</h2><button type="button" id="reset-filters" class="text-button">Reset Filters</button></div>
     <form id="filters" autocomplete="off"><input id="zones" type="hidden" value="">
       <div class="filter-grid phase3-filters">
-        <div class="field field-wide"><span>Hitter</span><div class="report-player-picker"><input id="search" type="search" placeholder="Search by name or MLB ID" aria-label="Search hitters"><select id="hitter" aria-label="Choose hitter" required><option value="">Loading Hitters…</option></select></div></div>
+        <div class="field field-wide"><span>Hitter</span><div class="report-player-picker"><input id="search" type="search" placeholder="Search by Name or MLB ID" aria-label="Search hitters"><select id="hitter" aria-label="Choose hitter" required><option value="">Loading Hitters…</option></select></div></div>
         <label class="field"><span>Season</span><select id="season" required></select></label>
         <label class="field"><span>Opponent Throws</span><select id="pitcher-hand"><option value="">All</option><option value="R">RHP</option><option value="L">LHP</option></select></label>
         <label class="field"><span>Batting Side</span><select id="batter-side"><option value="">All</option><option value="R">Right</option><option value="L">Left</option></select></label>
@@ -24,12 +24,12 @@
         <label class="field date-field"><span>From Date</span><input type="date" id="date-from" aria-label="From date"></label>
         <label class="field date-field"><span>To Date</span><input type="date" id="date-to" aria-label="To date"></label>
       </div>
-      <div class="filter-actions"><p id="filter-status">Loading directory…</p><button type="submit" id="apply-filters" class="button button-primary">Apply Filters</button></div>
+      <div class="filter-actions"><p id="filter-status">Loading Directory…</p><button type="submit" id="apply-filters" class="button button-primary">Apply Filters</button></div>
     </form>
   </section>
   <section id="error" class="notice" role="alert" hidden></section>
   <section id="empty" class="notice">Select a hitter and apply filters to load the report.</section>
-  <section id="loading" class="notice loading-notice" role="status" hidden>Loading hitter performance…</section>
+  <section id="loading" class="notice loading-notice" role="status" hidden>Loading Hitter Performance…</section>
   <div id="profile" hidden>
     <section class="profile-hero"><div class="player-identity"><div>
       <div class="identity-flags"><span id="player-season">2026</span><span id="player-id">MLB ID</span><span id="sample-flag">Season Sample</span></div><h2 id="player-name">—</h2><p id="player-details">—</p>
@@ -55,7 +55,7 @@
       </div>
       <div id="pitch-mix" class="pitch-mix" aria-label="Pitch mix comparison"></div>
       <div class="table-wrap"><table class="performance-table"><thead><tr>
-        <th>Group</th><th>Pitches</th><th>Avg Velo</th><th>Share</th><th>PA</th><th>AVG</th><th>SLG</th><th>xwOBA</th><th>Swing%</th><th>Chase%</th><th>Whiff%</th><th>HH%</th><th>Barrel%</th><th>Avg EV</th>
+        <th>Group</th><th>Pitches</th>{% if not config.PUBLIC_SWING_TIMING_ENABLED %}<th>Avg Velo</th>{% endif %}<th>Share</th><th>PA</th>{% if not config.PUBLIC_SWING_TIMING_ENABLED %}<th>AVG</th><th>SLG</th>{% endif %}<th>xwOBA</th><th>Swing%</th><th>Chase%</th><th>Whiff%</th><th>HH%</th><th>Barrel%</th><th>Avg EV</th>{% if config.PUBLIC_SWING_TIMING_ENABLED %}<th data-pst-native="v27" title="Median measured contact depth in inches; minimum 20 contacts.">Mdn Contact Depth</th><th title="Mean combined fair and foul contact depth minus contextual fair reference, in inches; minimum 20 adjusted contacts.">Depth Δ (n)</th><th title="Mean fair contact depth minus contextual fair reference, in inches; minimum 20 adjusted contacts.">Fair Depth Δ</th><th title="Mean foul contact depth minus contextual fair reference, in inches; minimum 20 adjusted contacts.">Foul Depth Δ</th>{% endif %}
       </tr></thead><tbody id="pitch-performance-rows"></tbody></table></div>
     </section>
     <section class="dashboard-section" id="platoon-section">
@@ -68,11 +68,12 @@
       <div class="phase4-chart-grid">
         <div class="phase4-chart-panel spray-chart-panel"><h3>Spray Chart</h3><canvas id="chart-spray" height="350" aria-label="Observed batted ball spray chart" role="img"></canvas></div>
         <div class="phase4-chart-panel"><h3>Launch Angle &amp; Exit Velocity</h3><canvas id="chart-evla" height="350" aria-label="Polar launch angle and exit velocity scatter by batted ball outcome" role="img"></canvas></div>
-        <div class="phase4-chart-panel"><h3>Pitch Locations</h3><div class="chart-toggle"><label for="location-metric">Heatmap Measure</label><select id="location-metric"><option value="density">Pitch Count</option><option value="whiff">Whiff%</option><option value="swing">Swing%</option></select></div><p id="location-comparison-legend" class="zone-comparison-legend" hidden></p><canvas id="chart-location" height="350" aria-label="Pitch location heatmap; click zones to toggle filters" role="img"></canvas><div class="chart-filter-actions"><span id="zone-selection-status">All zones</span><button type="button" id="clear-zones" class="text-button">Clear Zones</button></div><div id="zone-selectors" class="zone-selectors" aria-label="Select Statcast zones"></div></div>
-        <div class="phase4-chart-panel"><h3>Swing Decisions by Count</h3><canvas id="chart-count" height="350" aria-label="Swing and whiff rate by count; click counts to toggle filters" role="img"></canvas><h4 class="count-samples-label">Pitches by Count</h4><div class="count-samples" id="count-samples" aria-label="Count sample sizes"></div><div class="chart-filter-actions"><span id="count-selection-status">All counts</span><button type="button" id="clear-counts" class="text-button">Clear Counts</button></div></div>
+        <div class="phase4-chart-panel"><h3>Pitch Locations</h3><div class="chart-toggle"><label for="location-metric">Heatmap Measure</label><select id="location-metric"><option value="density">Pitch Count</option><option value="whiff">Whiff%</option><option value="swing">Swing%</option>{% if config.PUBLIC_SWING_TIMING_ENABLED %}<option value="timing_depth">Median Contact Depth</option><option value="timing_delta">Combined Depth Δ</option><option value="timing_fair_delta">Fair Depth Δ</option><option value="timing_foul_delta">Foul Depth Δ</option>{% endif %}</select></div><p id="location-comparison-legend" class="zone-comparison-legend" hidden></p><canvas id="chart-location" height="350" aria-label="Pitch location heatmap; click zones to toggle filters" role="img"></canvas><div class="chart-filter-actions"><span id="zone-selection-status">All Zones</span><button type="button" id="clear-zones" class="text-button">Clear Zones</button></div><div id="zone-selectors" class="zone-selectors" aria-label="Select Statcast zones"></div></div>
+        <div class="phase4-chart-panel"><h3>Swing Decisions by Count</h3><canvas id="chart-count" height="350" aria-label="Swing and whiff rate by count; click counts to toggle filters" role="img"></canvas><h4 class="count-samples-label">Pitches by Count</h4><div class="count-samples" id="count-samples" aria-label="Count sample sizes"></div><div class="chart-filter-actions"><span id="count-selection-status">All Counts</span><button type="button" id="clear-counts" class="text-button">Clear Counts</button></div></div>
       </div>
       
     </section>
+    {% if config.PUBLIC_SWING_TIMING_ENABLED %}{% include "private_swing_timing.html" %}{% endif %}
     {% include "hitter_video.html" %}
     <section class="dashboard-section" id="contact-space-section" aria-labelledby="contact-space-heading">
       <div class="section-heading contact-embed-heading">
@@ -100,4 +101,4 @@
   </div>
 </main>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static',filename='hitter-video.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase4_visuals.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_contact_embed.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase5.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase6.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase3.js') }}" defer></script>{% endblock %}
+{% block scripts %}{% if config.PUBLIC_SWING_TIMING_ENABLED %}<script src="{{ url_for('static',filename='private_swing_timing.js') }}" defer></script>{% endif %}<script src="{{ url_for('static',filename='hitter-video.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase4_visuals.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_contact_embed.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase5.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase6.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase3.js') }}" defer></script>{% endblock %}

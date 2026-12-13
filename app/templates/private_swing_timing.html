@@ -1,0 +1,17 @@
+<section class="dashboard-section" id="private-swing-timing" aria-labelledby="pst-heading">
+  <div class="section-heading"><h2 id="pst-heading" title="Follows report filters. Contact depth is a timing proxy, not swing start time. MLB references are full season." tabindex="0">Swing Timing &amp; Two Strike Approach</h2><button type="button" class="text-button" id="pst-toggle" aria-controls="pst-body" aria-expanded="true">Hide Analysis</button></div>
+  <div id="pst-body">
+    <p id="pst-status" class="report-scope" role="status">Choose a hitter.</p>
+    <div id="pst-content" hidden>
+      <div class="pst-section">
+        <div class="pst-overview-heading"><h3>Swing Timing Overview</h3></div><div id="pst-overview" class="stat-grid pst-cards"></div>
+        <div class="phase4-chart-grid pst-chart-grid">
+        <div class="phase4-chart-panel pst-distribution-panel"><h3>Contact Depth Distribution</h3><div id="pst-distribution" class="pst-dist" role="img" aria-label="Fair versus foul contact depth distributions"></div><p id="pst-dist-note" class="pst-chart-legend"></p></div>
+        </div>
+      </div>
+      <div class="pst-section">
+        <h3>Two Strike Approach &amp; Survival</h3><div class="table-wrap"><table class="performance-table pst-table"><thead><tr><th scope="col">Measure</th><th scope="col">0 or 1 Strike</th><th scope="col">2 Strikes</th><th scope="col">Change</th><th scope="col" id="pst-peer-change" title="Median qualified peer change (two strikes minus 0–1 strikes).">Typical MLB Change</th></tr></thead><tbody id="pst-two"></tbody></table></div><div class="stat-grid pst-cards" id="pst-survival"></div>
+      </div>
+    </div>
+  </div>
+</section>

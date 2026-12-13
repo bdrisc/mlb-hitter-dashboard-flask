@@ -1,0 +1,13 @@
+{
+  "status": "PUBLIC_TIMING_PARITY_PASS",
+  "failures": [],
+  "hitters": 100,
+  "baseline_pairs": 600,
+  "additional_pairs": 45,
+  "requests_compared": 645,
+  "full_season_profiles_matched": 100,
+  "native_sample_checks": 60,
+  "out_of_scope_checks": "PASS",
+  "timing_manifest_sha256": "0c7513b49e4b7153b7f12b570e9b1455030949345875180820e10fbc3a2fe3c3",
+  "snapshot_manifest_sha256": "dfbc38fed1bab72ab64e98ccbf74dc993f6776a7f415f9288e0c3bcbd3f6fc8c"
+}

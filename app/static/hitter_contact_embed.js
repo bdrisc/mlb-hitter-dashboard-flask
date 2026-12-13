@@ -14,7 +14,7 @@
     if (!/^\d{5,8}$/.test(id) || !["2025", "2026"].includes(year)) return;
     const qs = new URLSearchParams({mlbam_id: id, year});
     link.href = "/contact-explorer/?" + qs.toString();
-    selected.textContent = `${year} full season batted balls · MLB ${id}`;
+    selected.textContent = `${year} Full Season Batted Balls · MLB ${id}`;
     const nextKey = `${id}:${year}`;
     if (nextKey === selectedKey) return; // filter changes never reset the camera/model
     selectedKey = nextKey;

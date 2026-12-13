@@ -94,7 +94,7 @@
   }
   function drawCoverage(coverage){
     $('data-badge').textContent=fmt(coverage.pitch_count)+' Pitch Events';
-    $('last-ingested').textContent=coverage.last_ingested_at?`Last import: ${new Date(coverage.last_ingested_at).toLocaleDateString()}`:'Source coverage under review';
+    $('last-ingested').textContent=coverage.last_ingested_at?`Last Import: ${new Date(coverage.last_ingested_at).toLocaleDateString()}`:'Source coverage under review';
   }
   async function refreshHitters(){
     const q=$('search').value.trim(),year=$('season').value;
@@ -102,7 +102,7 @@
     if(q)search.set('q',q);
     const data=await api('hitters?'+search.toString());
     roster=data.hitters || [];
-    const sel=$('hitter');sel.replaceChildren(option('','Select a hitter…'));
+    const sel=$('hitter');sel.replaceChildren(option('','Select a Hitter…'));
     for(const hitter of roster)sel.append(option(hitter.mlbam_id,`${hitter.name} · MLB ${hitter.mlbam_id}`));
     if(selectedId && roster.some(x=>Number(x.mlbam_id)===selectedId))sel.value=String(selectedId);
     else {if(selectedId){++requestId;if(controller)controller.abort();window.HitterVideo?.clear();$('profile').hidden=true;$('empty').hidden=false;$('loading').hidden=true;$('apply-filters').disabled=false;}selectedId=null;sel.value='';}
@@ -140,7 +140,7 @@
     for(const [key,label] of [['decision_plus','Decision+'],['respected_plus','Respected+']]){
       const row=scores?.[key], available=row?.status==='retrospective_export' && Number.isFinite(row.score);
       const value=available?format(key==='decision_plus'?row.display_index:row.score,'int'):'—';
-      const card=makeCard(label,value,'Full season');
+      const card=makeCard(label,value,'Full Season');
       let note=descriptions[key]+' Full-season score; filters do not change this value.';
       if(available){
         if(key==='decision_plus')note+=` Original Decision Runs / 100 supported pitches: ${row.score>=0?'+':''}${row.score.toFixed(3)}. ${fmt(row.supported_pitches)} / ${fmt(row.eligible_pitches)} supported pitches (${row.coverage_pct.toFixed(1)}%); ${fmt(row.games)} games.`;
@@ -199,14 +199,17 @@
       const addMetric=(val,kind,key)=>{const td=document.createElement('td');tableMetric(td,val,kind);if(data.group_by==='families')applyPercentile(td,group.percentiles?.[key],false);tr.append(td);};
       addText(group.label,'Select this row to focus the report');
       addText(fmt(group.pitches),`${fmt(group.tracked_pitches)} tracked pitches`);
-      addText(format(group.avg_velocity,'one'),`${fmt(group.measured_velocity_pitches)} of ${fmt(group.pitches)} pitches with valid velocity`);
+      /* private timing v2.7 */
+      if(!$('pst-toggle'))addText(format(group.avg_velocity,'one'),`${fmt(group.measured_velocity_pitches)} of ${fmt(group.pitches)} pitches with valid velocity`);
       addText(group.share_pct==null?'—':group.share_pct.toFixed(1)+'%');
       addText(fmt(group.pa_ended),'Terminal plate appearances assigned to the actual batter in this pitch group; official season batting credit can differ on two-strike substitutions');
-      addMetric(group.traditional?.avg,'ratio');addMetric(group.traditional?.slg,'ratio');
+/* private timing v2.6 */
+      if(!$('pst-toggle')){addMetric(group.traditional?.avg,'ratio');addMetric(group.traditional?.slg,'ratio');}
       addMetric(group.expected?.xwoba,'ratio','xwoba');addMetric(group.discipline?.swing_pct,'pct');
       addMetric(group.discipline?.chase_pct,'pct','chase_pct');addMetric(group.discipline?.whiff_pct,'pct','whiff_pct');
       addMetric(group.contact_quality?.hard_hit_pct,'pct','hard_hit_pct');addMetric(group.contact_quality?.barrel_pct,'pct','barrel_pct');
       addMetric(group.contact_quality?.avg_ev,'one','avg_ev');
+      if($('pst-toggle'))for(const k of ['depth','delta','fair_delta','foul_delta']){const td=document.createElement('td');td.dataset.pstField=k;td.textContent='—';tr.append(td);}
       const focus=()=>{select.value=(select.value===group.key?'':group.key);loadProfile();};
       tr.addEventListener('click',focus);
       tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focus();}});
@@ -259,7 +262,7 @@
   }
   function fillHero(data){
     const hitter=data.player||{};
-    $('player-name').textContent=hitter.name || 'Unknown hitter';
+    $('player-name').textContent=hitter.name || 'Unknown Hitter';
     $('player-id').textContent=`MLB ID ${hitter.mlbam_id}`;
     $('player-season').textContent=data.season;
     $('player-details').textContent=`Bats ${hitter.bats||'—'} · Throws ${hitter.throws||'—'}`;
@@ -271,6 +274,7 @@
     if(!selectedId){error('Choose a hitter before loading a report.');return;}
     const thisRequest=++requestId;
     const appliedId=selectedId, appliedParams=filterParams();
+    if($('pst-toggle'))window.dispatchEvent(new CustomEvent('hitter:timing-loading'));
     window.HitterVideo?.clear();
     if(controller)controller.abort();controller=new AbortController();
     error('');$('loading').hidden=false;$('apply-filters').disabled=true;
@@ -284,7 +288,7 @@
 
       $('empty').hidden=true;$('profile').hidden=false;
       window.HitterVideo?.setScope(appliedId,appliedParams);
-      window.dispatchEvent(new CustomEvent('hitter:profile-ready',{detail:{mlbamId:selectedId,season:Number(data.season)}}));
+      window.dispatchEvent(new CustomEvent('hitter:profile-ready',{detail:{mlbamId:selectedId,season:Number(data.season),timingParams:appliedParams.toString(),timingBase:data.base_pitches,timingSelected:data.selected_pitches,timingGroups:data.groups.map(g=>[g.key,g.pitches])}}));
       try {
         const visuals=await api(`hitters/${appliedId}/visuals?`+appliedParams.toString(),controller.signal);
         if(thisRequest===requestId && window.HitterPhase4)window.HitterPhase4.render(visuals);
@@ -372,7 +376,7 @@
       if(selectedId)await loadProfile();
       else if(!seasonAvailable)error('Requested season is unavailable. Choose an available season.');
       else if(requestedId)error('Requested hitter is unavailable for the selected season. Choose a hitter from the directory.');
-    }catch(e){error('Dashboard initialization failed: '+e.message);$('filter-status').textContent='API unavailable';}
+    }catch(e){error('Dashboard initialization failed: '+e.message);$('filter-status').textContent='API Unavailable';}
   }
   init();
 })();
