@@ -1,0 +1,29 @@
+name: Hosted swing timing verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hosted-swing-timing.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install locked runtime
+        run: python -m pip install -r phase8_runtime_lock.txt
+      - name: Verify deployed timing endpoints
+        run: python -m tools.audit_hosted_swing_timing --output hosted-timing/report.json
+      - name: Save audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosted-swing-timing-evidence
+          path: hosted-timing/
+          retention-days: 7
