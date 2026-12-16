@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}MLB Hitter Dashboard | Hitter Performance{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='hitter-video.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='hitter_report_compact.css') }}"> {% if config.PUBLIC_SWING_TIMING_ENABLED %}<link rel="stylesheet" href="{{ url_for('static',filename='private_swing_timing.css') }}">{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='report-section-nav.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='hitter-video.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='hitter_report_compact.css') }}"> {% if config.PUBLIC_SWING_TIMING_ENABLED %}<link rel="stylesheet" href="{{ url_for('static',filename='private_swing_timing.css') }}">{% endif %}{% endblock %}
 {% block content %}
 <main class="dashboard-shell phase3-dashboard" id="hitter-app">
   <section class="dashboard-intro">
@@ -101,4 +101,4 @@
   </div>
 </main>
 {% endblock %}
-{% block scripts %}{% if config.PUBLIC_SWING_TIMING_ENABLED %}<script src="{{ url_for('static',filename='private_swing_timing.js') }}" defer></script>{% endif %}<script src="{{ url_for('static',filename='hitter-video.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase4_visuals.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_contact_embed.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase5.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase6.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase3.js') }}" defer></script>{% endblock %}
+{% block scripts %}{% if config.PUBLIC_SWING_TIMING_ENABLED %}<script src="{{ url_for('static',filename='private_swing_timing.js') }}" defer></script>{% endif %}<script src="{{ url_for('static',filename='hitter-video.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase4_visuals.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_contact_embed.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase5.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase6.js') }}" defer></script><script src="{{ url_for('static',filename='hitter_phase3.js') }}" defer></script><script src="{{ url_for('static', filename='report-section-nav.js') }}" defer></script>{% endblock %}
