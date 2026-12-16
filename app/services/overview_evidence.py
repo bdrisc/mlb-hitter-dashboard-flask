@@ -15,6 +15,7 @@ SOURCES = {
     "hitter": {
         "wrc_plus": ("fangraphs", "FanGraphs published season"),
         "woba_fg_weights": ("hitter_analysis", "existing hitter woba_fg_weights"),
+        "xwoba": ("published_baseball_savant", "published_baseball_savant"),
     },
     "pitcher": {
         "era": ("MLB Stats API", "Official MLB Stats API season ERA"),
