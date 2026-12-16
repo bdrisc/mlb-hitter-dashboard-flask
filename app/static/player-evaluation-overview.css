@@ -22,3 +22,5 @@
 .finding-link small,.finding-empty { color: var(--muted); font-size: .7rem; }
 .finding-link:hover,.finding-link:focus-visible { color: var(--brand); background: var(--soft,var(--surface-soft)); }
 @media(max-width: 600px) { .player-findings-grid { grid-template-columns: 1fr; } }
+
+.performance-prior{display:block;font-size:.65rem;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums;white-space:normal;margin-top:3px}

@@ -10,7 +10,7 @@ from app.services.phase2_queries import get_stats
 from app.services.performance_percentiles import load_reference, ranks
 from app.services.phase7_scores import season_scores
 from app.services.swing_mechanics import model_profiles
-from app.services.overview_evidence import apply_history, record
+from app.services.overview_evidence import apply_history, performance_history, record
 from app.services.overview_contract import card, compare_cards, finite
 
 PROJECTION = Path(__file__).resolve().parents[1] / "projection_lab"
@@ -113,5 +113,7 @@ def build_overview(pid, season):
     # Local prior season is optional; the public 2026 snapshot has no 2025 pitch rows.
     previous = season_cards(pid, season - 1) if season == 2026 else None
     cards = compare_cards(current, previous or [], season - 1)
-    cards = apply_history(cards, record("hitter", pid, season), "hitter", season)
-    return {"player_id": pid, "season": season, "scope": "full_season", "metrics": cards}
+    evidence = record("hitter", pid, season)
+    cards = apply_history(cards, evidence, "hitter", season)
+    return {"player_id": pid, "season": season, "scope": "full_season", "metrics": cards,
+            "performance_history": performance_history(evidence, "hitter", season)}
