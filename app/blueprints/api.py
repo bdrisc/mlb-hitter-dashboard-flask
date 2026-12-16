@@ -217,3 +217,15 @@ def hitter_phase7_discipline(mlbam_id: int):
 # Hitter Video Review (additive endpoints only).
 from app.blueprints.video_api import register_video_routes
 register_video_routes(api)
+
+
+@api.get("/hitters/<int:mlbam_id>/evaluation-overview")
+def hitter_evaluation_overview(mlbam_id):
+    year = _season_arg()
+    if year not in (2025, 2026):
+        raise ValueError("Select one supported season")
+    from app.services.evaluation_overview import build_overview
+    result = build_overview(mlbam_id, year)
+    if result is None:
+        return jsonify(error="hitter_season_not_found"), 404
+    return jsonify(result)
