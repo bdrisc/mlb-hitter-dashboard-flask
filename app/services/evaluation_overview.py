@@ -56,7 +56,7 @@ def projection_value(pid, season):
 
 def season_cards(pid, season):
     stats = get_stats(pid, season, None)
-    if stats is None:
+    if stats is None or not stats.get("counts", {}).get("pitches"):
         return None
     reference = load_reference(season)
     ranks_by_key = ranks(reference, pid, "overall", stats)

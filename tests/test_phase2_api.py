@@ -55,3 +55,38 @@ def test_published_expected_scope(app,client,monkeypatch):
     assert a['stats']['expected']['xba']['value']==.4
     assert a['groups'][0]['expected']['xba']['value']==.2
     assert client.get(prefix+'analysis?season=2025&count=0-0').json['stats']['expected']['xba']['value']==.2
+
+def test_evaluation_overview_reuses_stats_and_preserves_season_scope(app, client, monkeypatch):
+    from datetime import date
+    from app.services import evaluation_overview
+
+    monkeypatch.setattr(evaluation_overview, "model_profiles", lambda *args: [])
+    with app.app_context():
+        db.session.add_all([
+            Player(mlb_id=1, player_name="Batter"),
+            Player(mlb_id=2, player_name="Pitcher"),
+            Game(game_pk=12345, game_date=date(2025, 4, 1), season=2025, game_type="R"),
+            HitterSeason(mlb_id=1, season=2025, source="test"),
+        ])
+        db.session.add(Pitch(
+            pitch_id="12345_1_1", game_pk=12345, at_bat_number=1, pitch_number=1,
+            pitcher_id=2, batter_id=1, balls=0, strikes=0, pitch_type="FF",
+            pitch_family="Fastballs", pitcher_throws="R", description="hit_into_play",
+            events="single", is_swing=True, is_whiff=False, is_contact=True,
+            is_bbe=True, estimated_woba_using_speedangle=.25, woba_denom=1,
+        ))
+        db.session.commit()
+    prefix = "/api/v1/hitters/1/"
+    stats = client.get(prefix + "stats?season=2025").json
+    response = client.get(prefix + "evaluation-overview?season=2025")
+    assert response.status_code == 200
+    assert response.json["scope"] == "full_season"
+    assert response.json["player_id"] == 1
+    assert response.json["season"] == 2025
+    cards = {r["key"]: r for r in response.json["metrics"]}
+    assert len(cards) == 8
+    assert cards["woba_fg_weights"]["value"] == stats["traditional"]["woba_fg_weights"]["value"]
+    assert cards["wrc_plus"]["value"] is None
+    assert all("previous" not in r for r in cards.values())
+    assert client.get(prefix + "evaluation-overview?season=2024").status_code == 400
+    assert client.get("/api/v1/hitters/999999/evaluation-overview?season=2025").status_code == 404
