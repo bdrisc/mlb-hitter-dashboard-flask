@@ -90,7 +90,7 @@
   }
   function fillCards(id,values,fields,ranks={}){
     const container=$(id); container.replaceChildren();
-    for(const [k,label,kind] of fields)container.append(metricCard(label,values?.[k],kind,ranks[k]));
+    for(const [k,label,kind] of fields){const card=metricCard(label,values?.[k],kind,ranks[k]);card.dataset.findingMetric=k;container.append(card);}
   }
   function drawCoverage(coverage){
     $('data-badge').textContent=fmt(coverage.pitch_count)+' Pitch Events';
@@ -160,7 +160,7 @@
        ['2B',c.double],['3B',c.triple],['BB',c.bb],['SO',c.so]]){
       overview.append(makeCard(name,fmt(n),s.official_batting_credit?.note || (data.is_full_season?'Official batting outcomes':'Actual terminal-batter outcomes in selected pitches')));
     }
-    for(const [key,label,kind] of spec.overall)rates.append(metricCard(label,s.traditional?.[key],kind,['iso','woba_fg_weights','bb_pct','k_pct'].includes(key)?ranks[key]:null));
+    for(const [key,label,kind] of spec.overall){const card=metricCard(label,s.traditional?.[key],kind,['iso','woba_fg_weights','bb_pct','k_pct'].includes(key)?ranks[key]:null);card.dataset.findingMetric=key;rates.append(card);}
     fillCards('discipline-stats',s.discipline,spec.discipline,ranks);
     appendModelScores(data.phase7_scores);
     fillCards('contact-stats',s.contact_quality,spec.contact_quality,ranks);
@@ -272,6 +272,7 @@
   }
   async function loadProfile(){
     if(!selectedId){error('Choose a hitter before loading a report.');return;}
+    window.ReportFindings?.clear();
     const thisRequest=++requestId;
     const appliedId=selectedId, appliedParams=filterParams();
     if($('pst-toggle'))window.dispatchEvent(new CustomEvent('hitter:timing-loading'));
@@ -282,6 +283,7 @@
       const data=await api(`hitters/${appliedId}/analysis?`+appliedParams.toString(),controller.signal);
       if(thisRequest!==requestId || appliedId!==selectedId)return;
       lastAnalysis=data;fillTeamOptions(data);fillHero(data);fillOverview(data);fillGroups(data);fillPlatoon(data);
+      window.ReportFindings?.render(data);
       const contactLink=$('contact-space-link');
       if(contactLink)contactLink.href='/contact-explorer/?'+new URLSearchParams({mlbam_id:String(selectedId),year:$('season').value}).toString();
       if(window.HitterPhase4)window.HitterPhase4.loading();
